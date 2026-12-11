@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function validProfile() {
+      return request.resource.data.keys().hasOnly([
+          "animal", "passed", "medicineSolved", "aquarium", "availability", "dirt", "dirtAt"
+        ])
+        && request.resource.data.keys().hasAll([
+          "animal", "passed", "medicineSolved", "aquarium", "availability", "dirt", "dirtAt"
+        ])
+        && request.resource.data.animal is string
+        && request.resource.data.passed is bool
+        && request.resource.data.medicineSolved is bool
+        && request.resource.data.aquarium is list
+        && request.resource.data.aquarium.size() <= 80
+        && request.resource.data.availability is map
+        && request.resource.data.availability.keys().size() <= 600
+        && request.resource.data.dirt is number
+        && request.resource.data.dirt >= 0
+        && request.resource.data.dirt <= 100
+        && request.resource.data.dirtAt is number;
+    }
+
+    match /profiles/{profileId} {
+      allow read: if isAuthenticated() && profileId in ["iahn", "dani", "raul", "pablo", "patricia", "aitana"];
+      allow create, update: if isAuthenticated()
+        && profileId in ["iahn", "dani", "raul", "pablo", "patricia", "aitana"]
+        && validProfile();
+      allow delete: if false;
+    }
+  }
+}

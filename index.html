@@ -1,0 +1,2359 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#65c8ee">
+  <meta name="description" content="chucha's time: ayuda a curar a un animalito marino y diseña tu pecera.">
+  <title>chucha's time</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #173c59;
+      --deep: #164b69;
+      --blue: #47afd2;
+      --aqua: #c6f4f3;
+      --foam: #f5fffb;
+      --coral: #bd7651;
+      --sun: #e3c27b;
+      --paper: rgba(248, 255, 249, .91);
+      --pixel-border: 4px solid var(--ink);
+      --shadow: 5px 5px 0 rgba(23, 60, 89, .30);
+      font-family: "Courier New", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: #79d4f4 url("assets/fondo.png") center top / cover fixed no-repeat;
+      image-rendering: pixelated;
+      overflow-x: hidden;
+    }
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      background: linear-gradient(180deg, rgba(97, 209, 246, .22), rgba(90, 201, 233, .12) 65%, rgba(255, 230, 169, .28));
+      pointer-events: none;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px dashed #bd7651;
+      outline-offset: 3px;
+    }
+    .app-shell { width: min(100% - 24px, 760px); margin: 0 auto; padding: 14px 0 42px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 8px 10px;
+      border: 3px solid var(--ink);
+      background: rgba(247, 255, 248, .85);
+      box-shadow: 4px 4px 0 rgba(23, 60, 89, .22);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 900; letter-spacing: .03em; }
+    .brand-mark { font-size: 22px; }
+    .brand-portrait { width: 32px; height: 32px; border: 2px solid var(--ink); background: #e7f8f2; object-fit: contain; image-rendering: pixelated; }
+    .top-actions { display: flex; gap: 6px; }
+    .account-status {
+      margin: -5px 0 10px;
+      padding: 6px 9px;
+      border: 1px solid rgba(23, 60, 89, .24);
+      background: rgba(247, 255, 248, .8);
+      color: #31596d;
+      font-size: 10px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .account-status[data-state="connected"] { border-color: #5d9c74; background: #e5f6e9; color: #245b37; }
+    .account-status[data-state="error"] { border-color: #c4685d; background: #fff0e9; color: #873b32; }
+    .account-status[data-state="loading"], .account-status[data-state="syncing"] { background: #edf7fb; }
+    .icon-button, .nav-button {
+      border: 2px solid var(--ink);
+      background: #fff9e8;
+      box-shadow: 2px 2px 0 var(--ink);
+      padding: 7px 9px;
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 11px;
+    }
+    .icon-button:disabled { cursor: not-allowed; opacity: .5; filter: grayscale(.8); box-shadow: none; }
+    .icon-button:active, .nav-button:active, .primary:active { transform: translate(2px, 2px); box-shadow: none; }
+    .progress-wrap { height: 8px; border: 2px solid var(--ink); background: #e8fbf8; margin-bottom: 12px; }
+    .progress { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #bd7651 0 12px, #d8b26a 12px 24px); transition: width .3s; }
+    .panel {
+      border: 4px solid var(--ink);
+      background: var(--paper);
+      box-shadow: 6px 6px 0 rgba(23, 60, 89, .26);
+      padding: clamp(17px, 5vw, 34px);
+      position: relative;
+      overflow: hidden;
+    }
+    .panel::after {
+      position: absolute;
+      right: -14px;
+      top: -19px;
+      content: "✦";
+      font-size: 70px;
+      color: rgba(96, 191, 212, .20);
+      pointer-events: none;
+    }
+    .content { position: relative; z-index: 1; }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #387c9c;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2 { line-height: 1.15; }
+    h1 { margin-bottom: 16px; font-size: clamp(25px, 7vw, 42px); }
+    h2 { font-size: clamp(22px, 6vw, 32px); }
+    h3 { font-size: 17px; }
+    p { line-height: 1.62; }
+    .lede { font-size: 10px; }
+    .welcome-screen .lede { font-size: clamp(20px, 3vw, 26px); line-height: 1.55; }
+    .welcome-screen h1 {
+      display: block;
+      position: relative;
+      width: 100%;
+      margin: 0;
+      padding: 7px 13px 16px;
+      border: 3px solid var(--ink);
+      background: #fff9e8;
+      box-shadow: 4px 4px 0 var(--ink);
+      color: var(--deep);
+      font-family: "Press Start 2P", "Courier New", ui-monospace, monospace;
+      font-size: clamp(18px, 3vw, 26px);
+      font-weight: 400;
+      letter-spacing: 0;
+      line-height: 1.5;
+      text-shadow: 2px 2px 0 rgba(227, 194, 123, .92);
+    }
+    .welcome-screen h1::after {
+      position: absolute;
+      right: 14%;
+      bottom: 4px;
+      left: 14%;
+      height: 5px;
+      border: 1px solid var(--ink);
+      background: repeating-linear-gradient(90deg, #5fc4d4 0 8px, #e3c27b 8px 16px, #bd7651 16px 24px);
+      content: "";
+    }
+    .welcome-title-accent { color: var(--coral); }
+    .welcome-heading, .welcome-body { width: min(100%, 42ch); margin-inline: auto; }
+    .welcome-note {
+      position: relative;
+      margin: 0 0 14px;
+      padding: 22px 16px 18px;
+      border: 3px solid var(--ink);
+      background: #fff7dc;
+      box-shadow: 4px 4px 0 rgba(23, 60, 89, .28);
+      text-align: left;
+    }
+    .welcome-note::before {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      width: 62px;
+      height: 15px;
+      border: 2px solid rgba(23, 60, 89, .55);
+      background: rgba(189, 118, 81, .38);
+      content: "";
+      transform: translateX(-50%) rotate(-2deg);
+    }
+    .welcome-note .lede { margin: 0; }
+    .tiny { font-size: 10px; line-height: 1.55; }
+    .muted { color: #4a7087; }
+    .highlight { background: linear-gradient(transparent 62%, #ffe29a 62%); font-weight: 900; }
+    .center { text-align: center; }
+    .seal {
+      display: inline-block;
+      margin: 0 auto 15px;
+      padding: 8px 12px;
+      border: 3px dashed #bd7651;
+      border-radius: 50%;
+      color: #87533a;
+      transform: rotate(-5deg);
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .primary, .secondary, .danger {
+      border: 3px solid var(--ink);
+      padding: 12px 15px;
+      box-shadow: 4px 4px 0 var(--ink);
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 12px;
+      line-height: 1.3;
+      transition: transform .08s, box-shadow .08s;
+    }
+    .primary { background: #e3c27b; }
+    .secondary { background: #c7f1ee; }
+    .danger { background: #e4c4b8; }
+    .button-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+    .penalty { margin: 16px 0 0; color: #647d8e; font-size: 10px; font-style: italic; }
+    .bubble {
+      position: fixed;
+      z-index: -1;
+      bottom: -50px;
+      width: 10px;
+      height: 10px;
+      border: 2px solid rgba(255,255,255,.65);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: rise 8s linear infinite;
+    }
+    .bubble:nth-child(1) { left: 8%; animation-delay: 0s; }
+    .bubble:nth-child(2) { left: 25%; width: 15px; height: 15px; animation-delay: 3s; animation-duration: 11s; }
+    .bubble:nth-child(3) { left: 74%; animation-delay: 1s; animation-duration: 9s; }
+    .bubble:nth-child(4) { left: 92%; width: 7px; height: 7px; animation-delay: 5s; }
+    @keyframes rise { to { transform: translateY(-115vh) translateX(22px); opacity: 0; } }
+
+    .people-grid, .animal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+    .choice-card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      border: 3px solid var(--ink);
+      background: #fffdf3;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 10px 6px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .choice-card:hover, .choice-card.selected { background: #ddf7f1; transform: translateY(-2px); }
+    .portrait { width: 74px; height: 78px; object-fit: cover; object-position: center 28%; border: 3px solid var(--ink); background: #fff; image-rendering: pixelated; }
+    .portrait-initial { display: grid; place-items: center; flex: 0 0 auto; color: var(--ink); background: #c7f1ee; font-size: 22px; font-weight: 900; }
+    .person-animal-icon { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+    .choice-card strong { font-size: 11px; }
+    .choice-card small { font-size: 9px; color: #4a7087; line-height: 1.4; }
+    .animal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .animal-card { flex-direction: row; text-align: left; min-height: 95px; padding: 10px; align-items: center; }
+    .animal-card img { width: 58px; height: 58px; object-fit: contain; flex: 0 0 58px; image-rendering: pixelated; }
+    .animal-card span { display: block; }
+    .animal-card strong { display: block; margin-bottom: 4px; }
+    .roster { display: flex; gap: 7px; flex-wrap: wrap; margin: 14px 0; }
+    .roster-chip { display: inline-flex; gap: 5px; align-items: center; background: #dff7f2; border: 2px solid #34718b; padding: 5px 8px; font-size: 10px; font-weight: 900; }
+    .roster-chip img { width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; }
+    .roster-avatar { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #34718b; background: #c7f1ee; font-size: 8px; }
+    .animal-hero { display: block; width: min(210px, 55vw); height: 150px; object-fit: contain; margin: 0 auto 12px; image-rendering: pixelated; filter: drop-shadow(4px 5px 0 rgba(23,60,89,.18)); animation: bob 2.4s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-9px) rotate(2deg); } }
+    .quote-box { border: 2px dashed #59a6b8; background: #e4faf4; padding: 12px; margin: 14px 0; }
+    .question-card { margin: 16px 0; padding: 15px; border: 3px solid var(--ink); background: #fffdf3; }
+    .answers { display: grid; gap: 9px; }
+    .answer {
+      text-align: left;
+      border: 2px solid #37718a;
+      background: #e9f8f6;
+      padding: 11px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .answer:hover { background: #d5f0e9; }
+    .feedback { margin-top: 12px; border: 2px solid var(--ink); padding: 11px; font-size: 12px; line-height: 1.6; }
+    .feedback.good { background: #d7f6d7; }
+    .feedback.bad { background: #ead9cd; }
+    .medicine-screen.mobile-screen .lede { font-size: clamp(18px, 2.4vw, 24px); line-height: 1.55; }
+    .medicine-shelf { margin: 18px 0; padding: 14px; border: 3px solid #8a5a36; border-bottom-width: 10px; background: linear-gradient(180deg, #f8ead0, #f4e3bf); box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), 4px 4px 0 rgba(23,60,89,.2); }
+    .medicine-bottles { display: flex; justify-content: center; align-items: end; gap: 12px; width: max-content; max-width: 100%; margin: 0 auto 13px; padding: 4px 14px 7px; border-bottom: 7px solid #8a5a36; box-shadow: 0 3px 0 #d29358; }
+    .medicine-bottle { display: grid; place-items: center; width: 38px; height: 42px; border: 2px solid #5b6271; background: #bce7e1; box-shadow: 2px 2px 0 rgba(23,60,89,.25); font-size: 25px; line-height: 1; }
+    .medicine-bottle:nth-child(2) { height: 48px; background: #c9e5ff; }
+    .medicine-bottle:nth-child(3) { height: 36px; background: #ffe4a8; }
+    .medicine-riddle { max-width: 520px; margin: 8px auto; padding: 10px; border: 2px dashed #56859a; background: #fffdf3; font-weight: 900; line-height: 1.5; }
+    .medicine-question { margin: 10px 0; font-weight: 900; }
+    .medicine-word { display: flex; justify-content: center; gap: 7px; margin: 16px 0; font-size: clamp(20px, 5vw, 28px); font-weight: 900; letter-spacing: .08em; }
+    .medicine-word span { display: grid; place-items: center; min-width: 22px; min-height: 34px; border-bottom: 3px solid var(--ink); }
+    .medicine-form { max-width: 500px; margin: 0 auto; text-align: left; }
+    .medicine-form label { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 900; }
+    .medicine-form input { width: 100%; padding: 12px; border: 2px solid var(--ink); background: #fffdf3; font-size: 16px; }
+    .medicine-feedback { min-height: 24px; margin: 8px 0 0; color: #873b32; font-size: 12px; font-weight: 900; }
+    .step-dots { display: flex; justify-content: center; gap: 8px; margin: 12px; }
+    .step-dots i { width: 12px; height: 12px; border: 2px solid var(--ink); background: white; }
+    .step-dots i.done { background: #ffcf74; }
+    .profile-strip { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+    .profile-select { border: 2px solid var(--ink); background: #fffdf3; padding: 7px; font-size: 11px; font-weight: 900; }
+    .section-nav { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .nav-button.active { background: #c7f1ee; }
+
+    .tank {
+      position: relative;
+      height: clamp(255px, 78vw, 390px);
+      max-height: 62vh;
+      min-height: 250px;
+      overflow: hidden;
+      container-type: inline-size;
+      border: 5px solid #173c59;
+      background:
+        radial-gradient(ellipse at 50% 3%, rgba(255,255,255,.55), transparent 42%),
+        linear-gradient(180deg, #a5e9f4 0%, #59bbd1 58%, #32849b 100%);
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,.42), 4px 4px 0 rgba(23,60,89,.28);
+      touch-action: manipulation;
+    }
+    .tank::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0; height: 17%;
+      background: repeating-linear-gradient(0deg, #f8dca0 0 8px, #f3cf86 8px 15px);
+      border-top: 4px solid #ffe6ad;
+    }
+    .tank.waterline { position: absolute; inset: 0 0 auto; height: 8px; background: rgba(255,255,255,.5); }
+    .tank-bubble {
+      position: absolute;
+      bottom: 28%;
+      border: 2px solid rgba(255,255,255,.75);
+      border-radius: 50%;
+      animation: tank-rise 5s linear infinite;
+      pointer-events: none;
+    }
+    .tank-bubble.one { left: 14%; width: 9px; height: 9px; }
+    .tank-bubble.two { left: 67%; width: 13px; height: 13px; animation-delay: 1.8s; }
+    .tank-bubble.three { left: 82%; width: 7px; height: 7px; animation-delay: 3s; }
+    @keyframes tank-rise { to { transform: translateY(-280px); opacity: 0; } }
+    .tank-grime {
+      position: absolute;
+      z-index: 1;
+      inset: 9px 5px 17%;
+      opacity: var(--grime, 0);
+      background:
+        radial-gradient(ellipse at 12% 27%, rgba(92, 102, 61, .44) 0 1px, transparent 3px),
+        radial-gradient(ellipse at 37% 68%, rgba(113, 104, 69, .36) 0 2px, transparent 5px),
+        radial-gradient(ellipse at 74% 31%, rgba(88, 98, 70, .38) 0 1px, transparent 4px),
+        radial-gradient(ellipse at 88% 76%, rgba(103, 105, 71, .4) 0 2px, transparent 5px),
+        linear-gradient(180deg, rgba(160, 146, 97, .04), rgba(129, 128, 87, .35));
+      background-size: 100% 100%;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      transition: opacity .6s;
+    }
+    .tank-item {
+      position: absolute;
+      z-index: 2;
+      width: clamp(38px, 13vw, 76px);
+      height: auto;
+      max-height: 32%;
+      object-fit: contain;
+      transform: translate(-50%, -50%) rotate(var(--item-rotation, 0deg)) scaleX(var(--item-flip, 1)) scale(var(--item-scale, 1));
+      image-rendering: pixelated;
+      user-select: none;
+      filter: drop-shadow(2px 2px 0 rgba(20,66,85,.15));
+    }
+    .tank-item.fish {
+      animation: fish-float var(--float-duration, 1.9s) ease-in-out infinite;
+      animation-delay: var(--float-delay, 0s);
+      will-change: left, top, translate;
+    }
+    .tank-item.fish.moving { transition-property: left, top; transition-timing-function: ease-in-out; }
+    .tank-item.fish.happy { filter: drop-shadow(0 0 8px #fff5a8) drop-shadow(2px 2px 0 rgba(20,66,85,.2)); }
+    .tank-item.fish.selected { animation: none; translate: 0 0; transition: none; }
+    @keyframes fish-float {
+      0%, 100% { translate: 0 0; }
+      25% { translate: 1px -2px; }
+      50% { translate: 0 -4px; }
+      75% { translate: -1px -2px; }
+    }
+    .tank-item.editable { cursor: grab; touch-action: none; }
+    .tank-item.editable:active { cursor: grabbing; }
+    .tank-item.selected { outline: 2px dashed #fff7b2; outline-offset: 3px; }
+    .tank-item.editable:hover { filter: drop-shadow(0 0 5px #fff) drop-shadow(2px 2px 0 rgba(20,66,85,.2)); }
+    .tank-hint { position: absolute; z-index: 3; left: 7px; top: 7px; padding: 5px 7px; background: rgba(255,255,255,.82); font-size: 9px; pointer-events: none; }
+    .food-pellet {
+      position: absolute;
+      z-index: 5;
+      top: 8%;
+      width: 7px;
+      height: 7px;
+      border: 1px solid #9a5c29;
+      border-radius: 50%;
+      background: #e8a34e;
+      pointer-events: none;
+      animation: food-fall 2.4s ease-in forwards;
+    }
+    @keyframes food-fall { 65% { transform: translate(var(--drift), 145px); } 100% { transform: translate(calc(var(--drift) * 1.4), 245px); opacity: 0; } }
+    .tank-heart {
+      position: absolute;
+      z-index: 8;
+      font-size: 20px;
+      pointer-events: none;
+      animation: heart-pop 1.7s ease-out forwards;
+    }
+    @keyframes heart-pop { 0% { opacity: 0; transform: translateY(8px) scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-45px) scale(1.2); } }
+    .fish-bubble {
+      position: absolute;
+      z-index: 6;
+      width: 7px;
+      height: 7px;
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 50%;
+      background: rgba(224, 250, 255, .28);
+      pointer-events: none;
+      animation: fish-bubble-rise 2.5s ease-out forwards;
+    }
+    @keyframes fish-bubble-rise {
+      to { transform: translate(var(--bubble-drift), -48px) scale(.65); opacity: 0; }
+    }
+    .tank.cleaning::after {
+      position: absolute;
+      z-index: 9;
+      inset: 8px;
+      content: "✨✨";
+      display: grid;
+      place-items: center;
+      background: rgba(231, 255, 247, .45);
+      color: white;
+      font-size: 36px;
+      text-shadow: 2px 2px #4a9ab2;
+      pointer-events: none;
+      animation: clean-shine 1.3s steps(2, end);
+    }
+    @keyframes clean-shine { 0% { opacity: 0; } 20%,70% { opacity: 1; } 100% { opacity: 0; } }
+    .tank-care { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 7px 10px; margin: 11px 0; padding: 9px; border: 2px solid #38718b; background: #e7f8f2; font-size: 10px; font-weight: 900; }
+    .cleanliness-meter { grid-column: 1 / -1; width: 100%; height: 12px; accent-color: #54b894; }
+    .object-toolbar, .care-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 8px; }
+    .object-toolbar { margin: 9px 0 6px; border: 2px dashed #56859a; background: rgba(255,255,255,.75); }
+    .care-toolbar { margin: 0 0 9px; border: 2px solid #69b4bd; background: rgba(220,248,240,.9); }
+    .care-toolbar [data-action="removeAll"] { margin-left: auto; }
+    .object-toolbar-label { width: 100%; font-size: 10px; font-weight: 900; }
+    .tank-icon-button {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 40px;
+      padding: 3px;
+      border: 2px solid var(--ink);
+      background: #e7f8f2;
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      font-size: 19px;
+    }
+    .tank-icon-button:active { transform: translate(2px,2px); box-shadow: none; }
+    .toolbox-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 6px; font-size: 10px; font-weight: 900; }
+    .toolbox { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 12px 0; }
+    .tool-item {
+      display: grid;
+      place-items: center;
+      min-height: 58px;
+      padding: 4px 3px;
+      border: 2px solid var(--ink);
+      background: #fffdf3;
+      cursor: pointer;
+    }
+    .tool-item img { width: 48px; height: 46px; object-fit: contain; image-rendering: pixelated; }
+    .tool-item.selected { background: #e3c27b; outline: 2px dashed #bd7651; }
+    .tool-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+    .tool-tab { width: 42px; height: 40px; padding: 3px; border: 2px solid var(--ink); background: #f9fff6; font-size: 19px; cursor: pointer; }
+    .tool-tab.active { background: #c7f1ee; }
+    .tank-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .availability-legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 12px 0; }
+    .legend-item { border: 2px solid var(--ink); background: #fffdf3; padding: 7px; font-size: 10px; }
+    .legend-item b { font-size: 14px; margin-right: 4px; }
+    .calendar-wrap { overflow-x: auto; margin: 12px -4px; padding: 0 4px 8px; }
+    .calendar { min-width: 620px; border-collapse: separate; border-spacing: 3px; width: 100%; }
+    .calendar th { font-size: 9px; padding: 5px 3px; background: #d9f4ec; border: 2px solid #38718b; }
+    .calendar th:first-child { width: 79px; }
+    .calendar td { padding: 0; }
+    .slot-label { min-width: 76px; padding: 5px; background: #fff3d4; font-size: 9px; font-weight: 900; border: 2px solid var(--ink); }
+    .slot-button { display: block; width: 100%; height: 54px; padding: 3px; border: 2px solid #56859a; background: rgba(255,255,255,.85); cursor: pointer; }
+    .slot-button:hover { outline: 2px dashed #bd7651; }
+    .slot-button.yes { background: #cff3c9; }
+    .slot-button.maybe { background: #fff0b5; }
+    .slot-button.no { background: #e4c4b8; }
+    .slot-button.any { background: #e4e6f4; }
+    .slot-avatars { display: flex; justify-content: center; flex-wrap: wrap; gap: 1px; min-height: 21px; }
+    .slot-avatars img { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; }
+    .slot-label-text { font-size: 8px; font-weight: 900; }
+    .week-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 10px 0; }
+    .match-list { display: grid; gap: 8px; padding: 0; list-style: none; }
+    .match-card { border: 2px solid var(--ink); background: #fffbe9; padding: 10px; font-size: 11px; }
+    .match-card.best { border-width: 4px; background: #dcf6e8; }
+    .toast { position: fixed; z-index: 10; bottom: 15px; left: 50%; width: max-content; max-width: calc(100% - 30px); transform: translateX(-50%); padding: 10px 13px; background: #173c59; color: white; border: 2px solid white; box-shadow: 3px 3px 0 rgba(23,60,89,.3); font-size: 11px; }
+    .footer { margin-top: 12px; text-align: center; color: #23536d; font-size: 9px; }
+    .hidden { display: none !important; }
+    @media (max-width: 420px) {
+      .app-shell { width: calc(100% - 16px); padding-top: 8px; }
+      .topbar { padding: 7px; }
+      .brand { font-size: 10px; }
+      .icon-button { font-size: 9px; padding: 6px; }
+      .people-grid { gap: 7px; }
+      .portrait { width: 61px; height: 67px; }
+      .panel { padding: 17px 14px; }
+      .toolbox { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    }
+    @media (max-width: 600px) {
+      .mobile-screen {
+        min-height: calc(100vh - 220px);
+        min-height: max(480px, calc(100svh - 220px));
+      }
+      .mobile-screen h2 { margin-bottom: 12px; font-size: clamp(26px, 7vw, 34px); line-height: 1.15; }
+      .mobile-screen .eyebrow { font-size: clamp(12px, 3.2vw, 14px); }
+      .mobile-screen .lede { font-size: clamp(16px, 4vw, 18px); line-height: 1.55; }
+      .mobile-screen p:not(.tiny) { font-size: 16px; line-height: 1.55; }
+      .mobile-screen .tiny { font-size: 12px; line-height: 1.5; }
+      .mobile-screen .quote-box { padding: 14px; font-size: 16px; line-height: 1.55; }
+      .mobile-screen .primary, .mobile-screen .secondary, .mobile-screen .answer {
+        padding: 13px 14px;
+        font-size: 14px;
+      }
+      .people-screen, .animal-intro-screen, .reveal-screen, .graduation-screen {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+        gap: 16px;
+      }
+      .graduation-screen {
+        justify-content: center;
+        gap: clamp(12px, 2.5vh, 20px);
+      }
+      .graduation-screen .eyebrow {
+        margin: 0;
+        font-size: clamp(14px, 3.8vw, 18px);
+      }
+      .graduation-screen .seal {
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 10px 12px;
+        font-size: clamp(12px, 3.4vw, 15px);
+        line-height: 1.6;
+      }
+      .graduation-screen h1 {
+        width: 100%;
+        margin: 0;
+        font-size: clamp(30px, 8vw, 42px);
+        line-height: 1.3;
+      }
+      .graduation-screen .quote-box {
+        width: 100%;
+        margin: 0;
+        padding: clamp(16px, 4vw, 22px);
+        font-size: clamp(18px, 4.7vw, 22px);
+        line-height: 1.6;
+      }
+      .graduation-screen .quote-box p {
+        margin: 10px 0 0;
+        font-size: inherit;
+        line-height: inherit;
+      }
+      .graduation-screen > p:not(.eyebrow) {
+        margin: 0;
+        font-size: clamp(17px, 4.4vw, 20px);
+        line-height: 1.6;
+      }
+      .graduation-screen .button-row {
+        display: grid;
+        width: 100%;
+        gap: 12px;
+        margin-top: 0;
+      }
+      .graduation-screen .button-row > button {
+        width: 100%;
+        padding: 14px;
+        font-size: clamp(13px, 3.5vw, 16px);
+        line-height: 1.5;
+      }
+      .people-grid { grid-template-columns: 1fr; gap: 12px; margin: 8px 0; }
+      .people-screen .choice-card {
+        min-height: 112px;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 10px 12px;
+        text-align: left;
+      }
+      .people-screen .portrait { width: 82px; height: 88px; flex: 0 0 82px; }
+      .person-card-copy { display: grid; gap: 6px; }
+      .people-screen .choice-card strong { font-size: 17px; }
+      .people-screen .choice-card small { font-size: 13px; }
+      .people-screen .choice-card .tiny { font-size: 12px; }
+      .animal-grid { gap: 9px; margin: 12px 0; }
+      .animal-card { min-height: 105px; padding: 9px; gap: 8px; }
+      .animal-card img { width: 66px; height: 66px; flex-basis: 66px; }
+      .animal-card strong { font-size: 14px; }
+      .animal-card small { font-size: 11px; line-height: 1.35; }
+      .animal-selection-screen .roster-chip { font-size: 12px; }
+      .reveal-screen .animal-hero { width: min(230px, 65vw); height: 175px; }
+      .reveal-screen .button-row, .graduation-screen .button-row { margin-top: 8px; }
+      .quiz-screen { display: flex; min-height: max(480px, calc(100svh - 220px)); flex-direction: column; justify-content: space-evenly; gap: 16px; }
+      .quiz-screen .step-dots { gap: 12px; margin: 10px 0; }
+      .quiz-screen .step-dots i { width: 18px; height: 18px; }
+      .quiz-screen .question-card { width: 100%; margin: 0; padding: 24px 18px; }
+      .quiz-screen .question-card h3 { margin-bottom: 22px; font-size: clamp(22px, 6vw, 27px); line-height: 1.35; }
+      .quiz-screen .answers { gap: 14px; }
+      .quiz-screen .answer { min-height: 64px; padding: 16px 14px; font-size: clamp(16px, 4.4vw, 18px); }
+      .quiz-screen .feedback { font-size: 16px; }
+      .medicine-screen { min-height: max(480px, calc(100svh - 220px)); display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+      .medicine-screen .medicine-shelf { padding: 18px 12px 14px; }
+      .medicine-screen .medicine-word { gap: clamp(3px, 1.5vw, 7px); }
+      .medicine-screen .medicine-word span { min-width: clamp(18px, 5vw, 26px); }
+      .medicine-screen .medicine-form label { font-size: 14px; }
+      .medicine-screen .medicine-form .button-row { gap: 8px; }
+      .calendar-screen h3 { margin: 18px 0 10px; font-size: 19px; }
+      .calendar-screen .profile-select { padding: 9px; font-size: 14px; }
+      .calendar-screen .availability-legend { gap: 8px; margin: 14px 0; }
+      .calendar-screen .legend-item { padding: 10px; font-size: 12px; }
+      .calendar-screen .legend-item b { font-size: 17px; }
+      .calendar-screen .week-nav { gap: 6px; }
+      .calendar-screen .week-nav .secondary { padding: 9px 7px; font-size: 11px; }
+      .calendar-screen .week-nav .tiny { font-size: 12px; text-align: center; }
+      .calendar-screen .calendar { min-width: 700px; }
+      .calendar-screen .calendar th { padding: 8px 5px; font-size: 12px; }
+      .calendar-screen .calendar th:first-child { width: 88px; }
+      .calendar-screen .slot-label { min-width: 84px; padding: 8px 5px; font-size: 11px; }
+      .calendar-screen .slot-button { height: 68px; }
+      .calendar-screen .slot-avatars img { width: 25px; height: 25px; }
+      .calendar-screen .slot-label-text { font-size: 11px; }
+      .calendar-screen .match-card { padding: 12px; font-size: 13px; }
+      .calendar-screen .match-card .tiny { font-size: 12px; }
+      .calendar-screen .button-row { gap: 10px; }
+      .shared-screen { min-height: max(480px, calc(100svh - 220px)); display: flex; flex-direction: column; justify-content: center; }
+      .shared-screen .button-row { margin-top: 16px; }
+      .welcome-screen {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: max(500px, calc(100svh - 220px));
+        gap: clamp(14px, 2vh, 20px);
+        padding: clamp(8px, 2vh, 18px) 0;
+      }
+      .welcome-heading, .welcome-body, .welcome-action { width: 100%; }
+      .welcome-heading, .welcome-body { max-width: none; }
+      .welcome-screen .seal { margin-bottom: 10px; font-size: clamp(12px, 3.2vw, 14px); }
+      .welcome-screen .eyebrow { margin-bottom: 10px; font-size: clamp(12px, 3.4vw, 14px); }
+      .welcome-screen h1 { font-size: clamp(18px, 5.8vw, 24px); line-height: 1.7; }
+      .welcome-screen h2 { margin-bottom: 10px; font-size: clamp(27px, 7.3vw, 36px); line-height: 1.12; }
+      .welcome-screen p { margin-bottom: 12px; font-size: clamp(16px, 4.1vw, 18px); line-height: 1.5; }
+      .welcome-screen .lede { font-size: clamp(20px, 5.4vw, 23px); line-height: 1.5; }
+      .welcome-note { margin-bottom: 12px; padding: 24px 18px 20px; }
+      .welcome-screen .quote-box { margin: 10px 0; padding: 15px; font-size: clamp(18px, 4.8vw, 20px); line-height: 1.5; }
+      .welcome-action .button-row { margin-top: 0; }
+      .welcome-action .primary { width: 100%; padding: 18px 14px; font-size: clamp(16px, 4.6vw, 19px); }
+      .welcome-action .penalty { margin: 12px 0 0; font-size: clamp(11px, 3vw, 13px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <span class="bubble" aria-hidden="true"></span><span class="bubble" aria-hidden="true"></span>
+  <span class="bubble" aria-hidden="true"></span><span class="bubble" aria-hidden="true"></span>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" id="brandMark" aria-hidden="true">🐚</span><img class="brand-portrait hidden" id="navProfilePortrait" alt=""><span>LOS CHUCHAS</span></div>
+      <div class="top-actions">
+        <button class="icon-button" id="navTank" type="button" aria-label="Ir a las peceras" title="Peceras">🐠</button>
+        <button class="icon-button" id="navCalendar" type="button" aria-label="Ir al calendario" title="Agenda">📅</button>
+        <button class="icon-button" id="navTests" type="button" aria-label="Abrir catálogo de tests" title="Catálogo de tests">?</button>
+        <button class="icon-button" id="navMusic" type="button" aria-label="Activar música de fondo" title="Activar música de fondo">🔇</button>
+        <button class="icon-button" id="navRestart" type="button" aria-label="Volver a empezar" title="Elige un perfil para reiniciar" disabled>↻</button>
+      </div>
+    </header>
+    <div class="account-status" id="accountStatus" data-state="signed-out" role="status" aria-live="polite">Sesión no iniciada</div>
+    <div class="progress-wrap" aria-label="Progreso de la misión"><div class="progress" id="progress"></div></div>
+    <section class="panel"><div class="content" id="screen" aria-live="polite"></div></section>
+    <p class="footer">Sistema de coordinación y crisis acuáticas. Sin garantía ni soporte técnico.</p>
+  </main>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="firebase-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const STORAGE_KEY = "chuchas-time-v1";
+      const PEOPLE = {
+        iahn: { name: "Iahn", initials: "IH", emoji: "", portrait: "assets/iahn.png" },
+        dani: { name: "Dani", initials: "DA", emoji: "", portrait: "assets/dani.png" },
+        raul: { name: "Raúl", initials: "RA", emoji: "", portrait: "assets/raul.png" },
+        pablo: { name: "Pablo", initials: "PA", emoji: "", portrait: "assets/pablo.png" },
+        patricia: { name: "Patricia", initials: "PR", emoji: "", portrait: "assets/patri.png" },
+        aitana: { name: "Aitana", initials: "AI", emoji: "", portrait: "assets/aitana.png" }
+      };
+      const MEDICINE_NAME = "abdukarim";
+      const ANIMALS = {
+        pulpo: {
+          name: "Pulpo", image: "assets/45_pulpo.png", emoji: "",
+          line: "Con varios frentes abiertos, algo de caos y demasiadas cosas a la vez.",
+          story: "Tienes catorce cosas abiertas a la vez, ninguna terminada y aun así sigues operando. Ocho brazos: la solución evolutiva a no saber priorizar.",
+          quiz: [
+            ["¿Cuántos corazones tiene un pulpo y qué hacen dos de ellos?", ["Tres: dos impulsan sangre por las branquias y uno por el cuerpo", "Dos: uno por cada mitad del cuerpo", "Ocho: uno por cada brazo"], 0],
+            ["¿Qué metal utiliza la hemocianina para transportar oxígeno?", ["Hierro", "Cobre", "Magnesio"], 1],
+            ["¿Dónde se encuentra una gran parte de las neuronas de un pulpo?", ["Distribuidas por sus brazos", "Solo en el sifón", "En un ganglio dentro de cada ventosa"], 0]
+          ]
+        },
+        medusa: {
+          name: "Medusa", image: "assets/47_medusa.png", emoji: "",
+          line: "Fluyes por la vida dejándote llevar por las corrientes y evitando responsabilidades innecesarias.",
+          story: "Vas por la vida dejándote llevar por las corrientes, sin saber muy bien dónde vas a acabar. La planificación es opcional; la deriva, inevitable.",
+          quiz: [
+            ["¿Qué célula especializada dispara los nematocistos?", ["El cnidocito", "El coanocito", "El eritrocito"], 0],
+            ["En muchas especies, ¿qué fase libera éfiras mediante estrobilación?", ["El pólipo", "El huevo adulto", "La medusa macho"], 0],
+            ["¿Qué pueden detectar los ropalios de algunas medusas?", ["Equilibrio y luz", "Salinidad y presión sanguínea", "Sonido y temperatura corporal"], 0]
+          ]
+        },
+        pez_globo: {
+          name: "Pez globo", image: "assets/03_pez_globo.png", emoji: "",
+          line: "Normalmente con calma. Hasta que algo te toca los cojones.",
+          story: "Tu política es «todo está bajo control» hasta que algo falla y te conviertes en un globo con agravios. Una elección excelente. O cuestionable. La diferencia es administrativa.",
+          quiz: [
+            ["¿Cómo aumenta su volumen un pez globo cuando se infla?", ["Traga agua y expande un estómago muy distensible", "Llena sus escamas de aire", "Infla una bolsa dentro de cada aleta"], 0],
+            ["La tetrodotoxina de algunas especies bloquea principalmente…", ["Canales de sodio de las células nerviosas", "La producción de hemoglobina", "La digestión de proteínas"], 0],
+            ["¿Qué rasgo ayuda a que el cuerpo pueda expandirse al inflarse?", ["La ausencia de una caja torácica rígida", "Un caparazón articulado", "La fusión de todas sus vértebras"], 0]
+          ]
+        },
+        cangrejo: {
+          name: "Cangrejo", image: "assets/43_cangrejo.png", emoji: "",
+          line: "No sabes exactamente hacia dónde vas, pero avanzas lateralmente con determinación.",
+          story: "Avanzas de lado, pero avanzas. La dirección es una construcción social y tus pinzas, una declaración de intenciones.",
+          quiz: [
+            ["¿Cómo se llama el proceso por el que un cangrejo cambia su exoesqueleto?", ["Ecdisis o muda", "Estrobilación", "Gemación"], 0],
+            ["¿Qué tipo de sistema circulatorio tienen los cangrejos?", ["Abierto, con hemolinfa", "Cerrado, con sangre en venas", "Doble, con cuatro cámaras"], 0],
+            ["¿Dónde están protegidas sus branquias?", ["En cámaras bajo el caparazón", "Dentro de las pinzas", "En la cola"], 0]
+          ]
+        },
+        pez_payaso: {
+          name: "Pez payaso", image: "assets/01_pez_payaso.png", emoji: "",
+          line: "Con mucho color, sociabilidad y una habilidad envidiable para encontrar a tu gente.",
+          story: "Te gusta estar con tu gente y siempre encuentras el camino de vuelta a casa. Los chuchas somos tu arrecife: un ecosistema estable, salvo por el chat.",
+          quiz: [
+            ["¿Qué cambio reproductivo caracteriza a muchos peces payaso?", ["Protandria: pueden pasar de macho a hembra", "Proteroginia: pasan de hembra a macho", "Reproducción por gemación"], 0],
+            ["¿Qué adaptación ayuda a que convivan con anémonas urticantes?", ["Una mucosa que reduce la descarga de nematocistos", "Escamas que neutralizan cualquier toxina", "Una capa de agua dulce sobre la piel"], 0],
+            ["¿Qué obtiene principalmente el pez payaso de la anémona?", ["Refugio frente a depredadores", "Oxígeno producido por sus tentáculos", "Un lugar para incubar huevos dentro de su cuerpo"], 0]
+          ]
+        },
+        tortuga: {
+          name: "Tortuga marina", image: "assets/37_tortuga_marina.png", emoji: "",
+          line: "Llegas cuando llegas. La puntualidad es una construcción social, según tu departamento de prensa.",
+          story: "Vas a tu ritmo, que suele ser el ritmo correcto (y el único que has aceptado). Además, llevas la casa puesta: una ventaja logística que nos vendría genial al resto de Los chuchas.",
+          quiz: [
+            ["¿Qué hacen las glándulas de sal de las tortugas marinas?", ["Expulsan el exceso de sal", "Producen oxígeno bajo el agua", "Endurecen el caparazón"], 0],
+            ["¿Qué describe mejor el caparazón de una tortuga marina?", ["Parte de su esqueleto, unido a costillas y vértebras", "Una concha que puede abandonar al crecer", "Una placa externa hecha de queratina sin huesos"], 0],
+            ["¿Qué señal pueden usar algunas tortugas para orientarse durante migraciones?", ["El campo magnético terrestre", "La salinidad de una única playa", "El sonido de los barcos"], 0]
+          ]
+        },
+        tiburon: {
+          name: "Tiburón", image: "assets/38_tiburon.png", emoji: "",
+          line: "Con gran eficiencia, carácter intenso y un aire ligeramente amenazante cuando hay hambre.",
+          story: "Desprendes un aire ligeramente amenazante cuando hay hambre. Nadie cuestiona a un tiburón; el departamento legal del arrecife recomienda no hacerlo.",
+          quiz: [
+            ["¿De qué está formado principalmente el esqueleto de los tiburones?", ["Cartílago", "Hueso compacto", "Quitina"], 0],
+            ["¿Qué detectan las ampollas de Lorenzini?", ["Campos eléctricos débiles", "Cambios de presión sanguínea", "Luz ultravioleta"], 0],
+            ["¿Qué son los dentículos dérmicos de la piel de un tiburón?", ["Escamas con forma de pequeños dientes", "Poros que expulsan veneno", "Placas óseas que forman el esqueleto"], 0]
+          ]
+        },
+        ballena: {
+          name: "Ballena", image: "assets/40_ballena.png", emoji: "",
+          line: "Un corazón que desafía el presupuesto, voz de documental y cero intención de responder rápido al grupo.",
+          story: "Tienes presencia y el corazón más grande del océano. También es posible que hayas visto el mensaje y respondas mañana: las notificaciones son una propuesta, no una orden judicial.",
+          quiz: [
+            ["¿De qué material están hechas las barbas de las ballenas filtradoras?", ["Queratina", "Carbonato cálcico", "Quitina"], 0],
+            ["¿Cómo intercambia oxígeno una ballena?", ["Respira aire por el espiráculo y usa pulmones", "Extrae oxígeno del agua con branquias", "Lo absorbe por la piel mientras bucea"], 0],
+            ["¿Qué afirmación sobre los cantos de algunas ballenas jorobadas es correcta?", ["Pueden formar secuencias complejas que cambian con el tiempo", "Son sonidos que solo se oyen fuera del agua", "Los producen frotando las barbas"], 0]
+          ]
+        },
+        calamar: {
+          name: "Calamar", image: "assets/46_calamar.png", emoji: "",
+          line: "Con reflejos rápidos y capacidad para desaparecer cuando el plan se pone demasiado intenso.",
+          story: "Tienes reflejos rápidos y tinta por si hace falta desaparecer de una conversación incómoda. Francamente, una estrategia social impecable.",
+          quiz: [
+            ["¿Qué estructura expulsa agua para impulsar al calamar?", ["El sifón", "La rádula", "El manto dorsal"], 0],
+            ["¿Qué células permiten a muchos calamares cambiar rápidamente de color?", ["Cromatóforos", "Cnidocitos", "Osteocitos"], 0],
+            ["¿Qué órgano sensorial ayuda a un calamar a mantener el equilibrio?", ["Los estatocistos", "Las ampollas de Lorenzini", "Las branquias"], 0]
+          ]
+        },
+        pez_tropical: {
+          name: "Pez tropical", image: "assets/02_pez_tropical.png", emoji: "",
+          line: "Con mucho color, curiosidad y una agenda social más intensa que la del arrecife.",
+          story: "Te mueves entre corrientes cálidas como si cada arrecife fuera una quedada distinta. Tienes estilo, sabes adaptarte y probablemente conoces a todo el mundo del océano. Tu agenda, en cambio, es un misterio para la ciencia.",
+          quiz: [
+            ["En muchos peces óseos, ¿qué órgano ayuda a regular la flotabilidad?", ["La vejiga natatoria", "El opérculo", "La línea lateral"], 0],
+            ["¿Cómo se optimiza el intercambio de oxígeno en muchas branquias?", ["Agua y sangre circulan en sentidos opuestos", "Agua y sangre circulan en el mismo sentido", "El oxígeno se absorbe en las escamas"], 0],
+            ["¿Qué detecta principalmente la línea lateral de un pez?", ["Vibraciones y movimientos del agua", "La salinidad de cada escama", "La dirección del campo magnético"], 0]
+          ]
+        },
+        pez_angel: {
+          name: "Pez ángel", image: "assets/04_pez_angel.png", emoji: "",
+          line: "Con elegancia, criterio y estándares de arrecife muy bien definidos.",
+          story: "Apareces en el arrecife con presencia impecable y decides quién merece acercarse. No es arrogancia si hay criterios de selección y un comité asesor.",
+          quiz: [
+            ["¿A qué familia pertenecen los peces ángel marinos?", ["Pomacanthidae", "Syngnathidae", "Scombridae"], 0],
+            ["¿Qué rasgo anatómico es característico de muchos peces ángel marinos?", ["Una espina en el borde del preopérculo", "Un espiráculo encima de la cabeza", "Una bolsa incubadora en la cola"], 0],
+            ["¿Qué hacen algunos peces ángel juveniles en estaciones de limpieza?", ["Retiran ectoparásitos de peces más grandes", "Filtran plancton con las branquias de otros peces", "Producen mucosa para las anémonas"], 0]
+          ]
+        },
+        pez_plateado: {
+          name: "Pez plateado", image: "assets/05_pez_plateado.png", emoji: "",
+          line: "Con un perfil discreto y reflectante, además de gran habilidad para desaparecer justo cuando miras.",
+          story: "Reflejas la luz, te fundes con el agua y desapareces justo antes de que alguien pregunte quién organiza el plan. Camuflaje aplicado a la responsabilidad.",
+          quiz: [
+            ["¿Qué contribuye al brillo plateado de muchos peces?", ["Cristales reflectantes de guanina", "Escamas recubiertas de queratina", "Burbujas de aire bajo la piel"], 0],
+            ["¿Cómo ayuda el contrasombreado a un pez?", ["Oscuro desde arriba y claro desde abajo, se camufla desde ambos ángulos", "Cambia de color según la salinidad", "Refleja todo el espectro por igual"], 0],
+            ["¿Qué detecta la línea lateral?", ["Cambios de movimiento y presión del agua", "La concentración de oxígeno en la sangre", "La luz polarizada de la Luna"], 0]
+          ]
+        },
+        pez_rojo: {
+          name: "Pez rojo", image: "assets/06_pez_rojo.png", emoji: "",
+          line: "De tamaño pequeño, con colores llamativos y la convicción de que el océano es su pasarela.",
+          story: "Tu color roba miradas, pero también sabes cuándo desaparecer: bajo el agua el rojo se apaga. Una lección de marca personal y de expectativas.",
+          quiz: [
+            ["¿Por qué un objeto rojo puede verse oscuro a cierta profundidad?", ["El agua absorbe rápidamente las longitudes de onda rojas", "El rojo solo se refleja en agua dulce", "Los peces dejan de percibir todos los colores al bucear"], 0],
+            ["¿Qué función tiene el opérculo en muchos peces óseos?", ["Protege las branquias y ayuda a mover agua sobre ellas", "Almacena oxígeno para las migraciones", "Controla la producción de escamas"], 0],
+            ["¿Qué describe mejor el contrasombreado?", ["Dorso oscuro y vientre claro que reducen el contraste", "Franjas que indican la edad del pez", "Escamas que absorben todo el calor solar"], 0]
+          ]
+        },
+        pez_aguja: {
+          name: "Pez aguja", image: "assets/31_pez_aguja.png", emoji: "",
+          line: "Con velocidad, silueta afilada y la energía de quien ya sabe por dónde va.",
+          story: "Tu silueta hidrodinámica y tu mandíbula alargada anuncian que no has venido a perder el tiempo. Entras, cazas y sales; eficiencia pelágica.",
+          quiz: [
+            ["¿A qué familia pertenecen los peces aguja marinos?", ["Belonidae", "Pomacanthidae", "Rajidae"], 0],
+            ["En muchas especies de pez aguja, ¿qué mandíbula se alarga primero durante el desarrollo?", ["La inferior", "La superior", "Las dos crecen siempre a la vez"], 0],
+            ["¿Qué dieta encaja mejor con un pez aguja depredador de superficie?", ["Peces pequeños capturados con sus mandíbulas dentadas", "Algas arrancadas de rocas profundas", "Plancton filtrado con barbas"], 0]
+          ]
+        },
+        manta_raya: {
+          name: "Manta raya", image: "assets/32_manta_raya.png", emoji: "",
+          line: "Una presencia majestuosa, llena de calma y con más elegancia que toda la tripulación junta. Tampoco es una competición.",
+          story: "Deslizas las alas por el agua como si el océano fuera una pista de baile. Filtras la comida sin prisa; una rutina más organizada que cualquier calendario de grupo.",
+          quiz: [
+            ["¿Para qué sirven los lóbulos cefálicos de una manta?", ["Canalizan agua y alimento hacia la boca", "Detectan campos eléctricos como las ampollas de un tiburón", "Impulsan al animal como una cola"], 0],
+            ["¿De qué se alimentan principalmente las mantas filtradoras?", ["Plancton y pequeños organismos suspendidos", "Algas fijadas a las rocas", "Peces grandes que capturan con pinzas"], 0],
+            ["¿Qué tipo de esqueleto tiene una manta raya?", ["Cartilaginoso", "Óseo", "Formado por quitina"], 0]
+          ]
+        },
+        pez_luna: {
+          name: "Pez luna", image: "assets/33_pez_luna.png", emoji: "",
+          line: "Con una presencia imponente, cierto aire de misterio y cara de no haber leído el chat.",
+          story: "Tienes una silueta inconfundible y un talento especial para aparecer donde nadie te esperaba. El océano es enorme; tú, también. El chat del grupo sigue sin noticias tuyas.",
+          quiz: [
+            ["En el pez luna oceánico, ¿qué es el clavus?", ["Una estructura posterior formada por partes modificadas de las aletas dorsal y anal", "Una vejiga natatoria con forma de luna", "Una placa ósea que cubre las branquias"], 0],
+            ["¿Qué presa gelatinosa forma parte importante de la dieta de muchos peces luna?", ["Medusas y otros organismos gelatinosos", "Corales adultos", "Erizos con caparazón"], 0],
+            ["¿Qué comportamiento puede ayudar al pez luna a recuperar calor tras bucear profundo?", ["Reposar cerca de la superficie y calentarse", "Enterrarse en arena caliente", "Aumentar su salinidad interna"], 0]
+          ]
+        },
+        salmon: {
+          name: "Salmón", image: "assets/34_salmon.png", emoji: "",
+          line: "Con persistencia, determinación y capacidad para volver al origen por un plan importante.",
+          story: "Te haces viajes larguísimos para volver al lugar donde empezó todo. Hay cierto dramatismo, sí, pero el compromiso con la quedada es verificable. Google Maps ya te debe dinero.",
+          quiz: [
+            ["¿Qué significa que muchas poblaciones de salmón sean anádromas?", ["Crecen en el mar y remontan ríos para reproducirse", "Nacen en el mar y pasan toda la vida en arrecifes", "Viven en agua dulce y solo migran a estuarios para comer"], 0],
+            ["Al pasar de agua dulce a salada, ¿qué debe ajustar el salmón?", ["La osmorregulación y el transporte de iones en sus branquias", "La producción de quitina en la piel", "La cantidad de cámaras de su corazón"], 0],
+            ["¿Qué sentido contribuye a que algunos salmones vuelvan a su río natal?", ["El olfato, junto con otras señales de navegación", "La ecolocalización", "La visión infrarroja"], 0]
+          ]
+        },
+        atun: {
+          name: "Atún", image: "assets/35_atun.png", emoji: "",
+          line: "Con energía inagotable, gran velocidad y la agenda bloqueada hasta el próximo trimestre.",
+          story: "No hay quien te pare, ni cuando toca descansar. Tu anatomía está hecha para nadar durante horas y tu calendario, aparentemente, también. ¿Has probado a dejar un hueco para existir?",
+          quiz: [
+            ["¿Qué permite a varios atunes conservar calor en ciertos músculos?", ["Intercambiadores de calor a contracorriente", "Una capa de plumas impermeables", "La fermentación de oxígeno en las branquias"], 0],
+            ["¿Por qué el músculo rojo es útil para nadar durante mucho tiempo?", ["Tiene mucha mioglobina y favorece el metabolismo aeróbico", "Almacena aire como una vejiga natatoria", "Produce electricidad para impulsarse"], 0],
+            ["¿Qué es la rete mirabile en algunos peces nadadores?", ["Una red de vasos sanguíneos que facilita el intercambio de calor", "Un órgano que produce tinta", "Una fila de sensores en la línea lateral"], 0]
+          ]
+        },
+        pez_azul: {
+          name: "Pez azul", image: "assets/36_pez_azul.png", emoji: "",
+          line: "Con serenidad, atención a cada detalle y una calma que da mucha envidia.",
+          story: "Te deslizas con calma, registras cada movimiento y apareces con el dato que faltaba. La tripulación necesita más de esa energía y menos de sus 38 mensajes sin leer.",
+          quiz: [
+            ["¿Qué función cumple la línea lateral de muchos peces?", ["Detecta vibraciones y movimientos del agua", "Mide directamente el pH de cada ola", "Produce la coloración azul de las escamas"], 0],
+            ["¿Qué hacen las branquias además de captar oxígeno?", ["Participan en el equilibrio de sales y agua", "Fabrican el esqueleto", "Producen la vejiga natatoria"], 0],
+            ["¿Qué describe el flujo a contracorriente en las branquias?", ["El agua y la sangre circulan en sentidos opuestos", "El agua y la sangre se mezclan dentro de las branquias", "La sangre deja de circular durante la respiración"], 0]
+          ]
+        },
+        tortuga: {
+          name: "Tortuga marina", image: "assets/37_tortuga_marina.png", emoji: "",
+          line: "Llegas cuando llegas. La puntualidad es una construcción social, según tu departamento de prensa.",
+          story: "Vas a tu ritmo, que suele ser el ritmo correcto (y el único que has aceptado). Además, llevas la casa puesta: una ventaja logística que nos vendría genial al resto de Los chuchas.",
+          quiz: [
+            ["¿Qué hacen las glándulas de sal de las tortugas marinas?", ["Expulsan el exceso de sal", "Producen oxígeno bajo el agua", "Endurecen el caparazón"], 0],
+            ["¿Qué describe mejor el caparazón de una tortuga marina?", ["Parte de su esqueleto, unido a costillas y vértebras", "Una concha que puede abandonar al crecer", "Una placa externa hecha de queratina sin huesos"], 0],
+            ["¿Qué señal pueden usar algunas tortugas para orientarse durante migraciones?", ["El campo magnético terrestre", "La salinidad de una única playa", "El sonido de los barcos"], 0]
+          ]
+        },
+        tiburon: {
+          name: "Tiburón", image: "assets/38_tiburon.png", emoji: "",
+          line: "Con gran eficiencia, carácter intenso y un aire ligeramente amenazante cuando hay hambre.",
+          story: "Desprendes un aire ligeramente amenazante cuando hay hambre. Nadie cuestiona a un tiburón; el departamento legal del arrecife recomienda no hacerlo.",
+          quiz: [
+            ["¿De qué está formado principalmente el esqueleto de los tiburones?", ["Cartílago", "Hueso compacto", "Quitina"], 0],
+            ["¿Qué detectan las ampollas de Lorenzini?", ["Campos eléctricos débiles", "Cambios de presión sanguínea", "Luz ultravioleta"], 0],
+            ["¿Qué son los dentículos dérmicos de la piel de un tiburón?", ["Escamas con forma de pequeños dientes", "Poros que expulsan veneno", "Placas óseas que forman el esqueleto"], 0]
+          ]
+        },
+        delfin: {
+          name: "Delfín", image: "assets/39_delfin.png", emoji: "",
+          line: "Con facilidad para socializar, mucha inteligencia y siempre con ganas de montar un plan en grupo.",
+          story: "Te orientas con sonidos, tienes una vida social intensa y probablemente ya has organizado tres planes mientras el resto sigue escribiendo «¿cuándo podéis?».",
+          quiz: [
+            ["¿Qué estructura ayuda a enfocar los clics de ecolocalización del delfín?", ["El melón, un órgano de tejido graso", "La vejiga natatoria", "Las barbas de queratina"], 0],
+            ["¿Cómo recibe buena parte de los ecos un delfín?", ["A través de tejidos grasos de la mandíbula inferior", "Por las aletas pectorales", "Mediante branquias internas"], 0],
+            ["¿Cuántos espiráculos tiene normalmente un delfín dentado?", ["Uno", "Dos", "Cuatro"], 0]
+          ]
+        },
+        ballena: {
+          name: "Ballena", image: "assets/40_ballena.png", emoji: "",
+          line: "Un corazón que desafía el presupuesto, voz de documental y cero intención de responder rápido al grupo.",
+          story: "Tienes presencia y el corazón más grande del océano. También es posible que hayas visto el mensaje y respondas mañana: las notificaciones son una propuesta, no una orden judicial.",
+          quiz: [
+            ["¿De qué material están hechas las barbas de las ballenas filtradoras?", ["Queratina", "Carbonato cálcico", "Quitina"], 0],
+            ["¿Cómo intercambia oxígeno una ballena?", ["Respira aire por el espiráculo y usa pulmones", "Extrae oxígeno del agua con branquias", "Lo absorbe por la piel mientras bucea"], 0],
+            ["¿Qué afirmación sobre los cantos de algunas ballenas jorobadas es correcta?", ["Pueden formar secuencias complejas que cambian con el tiempo", "Son sonidos que solo se oyen fuera del agua", "Los producen frotando las barbas"], 0]
+          ]
+        },
+        orca: {
+          name: "Orca", image: "assets/41_orca.png", emoji: "",
+          line: "Con inteligencia, poder y capacidad de sobra para dirigir la expedición.",
+          story: "Tienes estrategia, comunicación y una presencia que impone respeto. Cuando dices «tengo una idea», el resto escucha; probablemente porque la alternativa es discutir con una orca.",
+          quiz: [
+            ["¿A qué familia zoológica pertenece la orca?", ["Delphinidae, la familia de los delfines oceánicos", "Balaenopteridae, la de los rorcuales", "Otariidae, la de los leones marinos"], 0],
+            ["¿Qué relación tiene la orca con los delfines?", ["Es el miembro de mayor tamaño de la familia de los delfines", "Es un pez que imita sus sonidos", "Es una foca que caza en grupo"], 0],
+            ["¿Qué puede variar entre distintas poblaciones de orcas?", ["La dieta, las vocalizaciones y las estrategias de caza", "La capacidad de respirar aire", "La presencia de branquias"], 0]
+          ]
+        },
+        caballito_mar: {
+          name: "Caballito de mar", image: "assets/42_caballito_mar.png", emoji: "",
+          line: "Con paciencia, coordinación reproductiva y un sistema de cuidados que deja mal al grupo.",
+          story: "Te agarras con la cola cuando la corriente se pone intensa y llevas la organización familiar a otro nivel. Literalmente. Recursos Humanos del océano está tomando nota.",
+          quiz: [
+            ["En los caballitos de mar, ¿quién lleva los embriones durante la gestación?", ["El macho, en una bolsa incubadora", "La hembra, dentro de una concha", "Ambos, alternándose cada día"], 0],
+            ["¿Para qué usa principalmente su cola prensil?", ["Agarrarse a vegetación u otros soportes", "Inyectar veneno en sus presas", "Nadar a gran velocidad"], 0],
+            ["¿Qué aleta aporta gran parte de la propulsión al caballito de mar?", ["La aleta dorsal", "La aleta caudal", "Las aletas pélvicas"], 0]
+          ]
+        },
+        gamba: {
+          name: "Gamba", image: "assets/44_gamba.png", emoji: "",
+          line: "De tamaño pequeño, gran velocidad y una habilidad extraordinaria para aparecer en la cena.",
+          story: "El plan de crecimiento exige mudar el exoesqueleto y empezar de cero. No es crisis; es una actualización obligatoria del sistema.",
+          quiz: [
+            ["¿Qué indica el nombre Decapoda, grupo al que pertenecen las gambas?", ["Cinco pares de patas locomotoras", "Diez pares de antenas", "Un único par de patas y ocho brazos"], 0],
+            ["¿Por qué una gamba debe mudar su exoesqueleto para crecer?", ["El exoesqueleto rígido no crece con su cuerpo", "La muda cambia sus branquias por pulmones", "El caparazón solo se desprende al reproducirse"], 0],
+            ["¿Dónde se realiza el intercambio gaseoso en una gamba?", ["En las branquias", "En las pinzas", "En el estómago"], 0]
+          ]
+        },
+        pulpo: {
+          name: "Pulpo", image: "assets/45_pulpo.png", emoji: "",
+          line: "Con varios frentes abiertos, algo de caos y demasiadas cosas a la vez.",
+          story: "Tienes catorce cosas abiertas a la vez, ninguna terminada y aun así sigues operando. Ocho brazos: la solución evolutiva a no saber priorizar.",
+          quiz: [
+            ["¿Cuántos corazones tiene un pulpo y qué hacen dos de ellos?", ["Tres: dos impulsan sangre por las branquias y uno por el cuerpo", "Dos: uno por cada mitad del cuerpo", "Ocho: uno por cada brazo"], 0],
+            ["¿Qué metal utiliza la hemocianina para transportar oxígeno?", ["Hierro", "Cobre", "Magnesio"], 1],
+            ["¿Dónde se encuentra una gran parte de las neuronas de un pulpo?", ["Distribuidas por sus brazos", "Solo en el sifón", "En un ganglio dentro de cada ventosa"], 0]
+          ]
+        },
+        calamar: {
+          name: "Calamar", image: "assets/46_calamar.png", emoji: "",
+          line: "Con reflejos rápidos y capacidad para desaparecer cuando el plan se pone demasiado intenso.",
+          story: "Tienes tinta para desaparecer de conversaciones incómodas. No es evitar el problema si dejas una nube negra al marcharte.",
+          quiz: [
+            ["¿Qué estructura expulsa agua para impulsar al calamar?", ["El sifón", "La rádula", "El manto dorsal"], 0],
+            ["¿Qué células permiten a muchos calamares cambiar rápidamente de color?", ["Cromatóforos", "Cnidocitos", "Osteocitos"], 0],
+            ["¿Qué órgano sensorial ayuda a un calamar a mantener el equilibrio?", ["Los estatocistos", "Las ampollas de Lorenzini", "Las branquias"], 0]
+          ]
+        },
+        medusa: {
+          name: "Medusa", image: "assets/47_medusa.png", emoji: "",
+          line: "Fluyes por la vida dejándote llevar por las corrientes y evitando responsabilidades innecesarias.",
+          story: "Vas por la vida dejándote llevar por las corrientes, sin saber muy bien dónde vas a acabar. La planificación es opcional; la deriva, inevitable.",
+          quiz: [
+            ["¿Qué célula especializada dispara los nematocistos?", ["El cnidocito", "El coanocito", "El eritrocito"], 0],
+            ["En muchas especies, ¿qué fase libera éfiras mediante estrobilación?", ["El pólipo", "El huevo adulto", "La medusa macho"], 0],
+            ["¿Qué pueden detectar los ropalios de algunas medusas?", ["Equilibrio y luz", "Salinidad y presión sanguínea", "Sonido y temperatura corporal"], 0]
+          ]
+        },
+        langosta: {
+          name: "Langosta", image: "assets/48_langosta.png", emoji: "",
+          line: "De carácter fuerte, con armadura propia y límites perfectamente claros.",
+          story: "Tienes un exoesqueleto que se renueva, unas pinzas que imponen y cero necesidad de explicar tus límites dos veces.",
+          quiz: [
+            ["¿Qué proceso permite crecer a una langosta pese a tener exoesqueleto?", ["Mudar el exoesqueleto durante la ecdisis", "Estirar el caparazón con músculos", "Cambiarlo por uno de hueso"], 0],
+            ["¿Dónde están las branquias de una langosta?", ["En cámaras protegidas bajo el caparazón", "Dentro de las pinzas", "En la parte superior de la cola"], 0],
+            ["¿Qué tipo de sistema circulatorio tiene?", ["Abierto, con hemolinfa", "Cerrado, con sangre en arterias y venas", "Doble, con pulmones y branquias"], 0]
+          ]
+        }
+      };
+      const WRONG_MESSAGES = [
+        "Uy, esa no era.",
+        "Nope, por ahí no.",
+        "Casi, chucha.",
+        "Esa no. Prueba otra.",
+        "Uf, te has quedado cerca.",
+        "No era esa, pero venga, otra oportunidad."
+      ];
+      const CORRECT_MESSAGES = [
+        "¡Bien, qué cult@ estás!",
+        "¡Eso, se nota que has estudiado!",
+        "¡Clavao, chucha!",
+        "¡Muy bien, qué nivel!",
+        "¡Respuesta correcta, sabía que podías!"
+      ];
+      function randomMessage(messages) {
+        return messages[Math.floor(Math.random() * messages.length)];
+      }
+      function shuffledAnswerOrder(question) {
+        const order = question[1].map(function (_, index) { return index; });
+        for (let index = order.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          const current = order[index];
+          order[index] = order[swapIndex];
+          order[swapIndex] = current;
+        }
+        return order;
+      }
+      const ASSETS = {
+        peces: [
+          ["01_pez_payaso.png", "Pez payaso"], ["02_pez_tropical.png", "Pez tropical"], ["03_pez_globo.png", "Pez globo"],
+          ["04_pez_angel.png", "Pez ángel"], ["05_pez_plateado.png", "Pez plateado"], ["06_pez_rojo.png", "Pez rojo"],
+          ["31_pez_aguja.png", "Pez aguja"], ["32_manta_raya.png", "Manta raya"], ["33_pez_luna.png", "Pez luna"],
+          ["34_salmon.png", "Salmón"], ["35_atun.png", "Atún"], ["36_pez_azul.png", "Pez azul"],
+          ["37_tortuga_marina.png", "Tortuga"], ["38_tiburon.png", "Tiburón"], ["39_delfin.png", "Delfín"],
+          ["40_ballena.png", "Ballena"], ["41_orca.png", "Orca"], ["42_caballito_mar.png", "Caballito"],
+          ["43_cangrejo.png", "Cangrejo"], ["44_gamba.png", "Gamba"], ["45_pulpo.png", "Pulpo"],
+          ["46_calamar.png", "Calamar"], ["47_medusa.png", "Medusa"], ["48_langosta.png", "Langosta"]
+        ],
+        adornos: [
+          ["07_diamante.png", "Diamante"], ["49_cofre_abierto.svg", "Cofre"],
+          ["08_botella_con_mensaje.png", "Botella"], ["09_ancla_vieja.png", "Ancla"],
+          ["10_brujula_vieja.png", "Brújula"], ["11_concha.png", "Concha"], ["12_caracola.png", "Caracola"],
+          ["13_piedra_01.png", "Piedra"], ["14_piedra_02.png", "Piedra lisa"], ["15_piedra_03.png", "Piedra coral"],
+          ["16_piedra_04.png", "Piedra azul"], ["17_piedra_05.png", "Piedra rosa"], ["18_piedra_06.png", "Piedra dorada"]
+        ],
+        plantas: [
+          ["19_alga_01.png", "Alga ondulada"], ["20_alga_02.png", "Alga alta"], ["21_alga_03.png", "Alga fina"],
+          ["22_alga_04.png", "Alga marina"], ["23_alga_05.png", "Alga pequeña"], ["24_alga_06.png", "Alga frondosa"],
+          ["25_coral_01.png", "Coral rosa"], ["26_coral_02.png", "Coral azul"], ["27_coral_03.png", "Coral naranja"],
+          ["28_coral_04.png", "Coral morado"], ["29_coral_05.png", "Coral suave"], ["30_coral_06.png", "Coral rojo"]
+        ]
+      };
+      const FISH_MOTIONS = {
+        "32_manta_raya.png": "fish-manta",
+        "39_delfin.png": "fish-dolphin",
+        "37_tortuga_marina.png": "fish-turtle",
+        "40_ballena.png": "fish-whale",
+        "41_orca.png": "fish-whale",
+        "47_medusa.png": "fish-jelly",
+        "45_pulpo.png": "fish-cephalopod",
+        "46_calamar.png": "fish-cephalopod",
+        "43_cangrejo.png": "fish-crustacean",
+        "44_gamba.png": "fish-crustacean",
+        "48_langosta.png": "fish-crustacean"
+      };
+      const FISH_MOVEMENT = {
+        "fish-school": { minDistance: .07, maxDistance: .18, minDuration: 1000, maxDuration: 2600 },
+        "fish-manta": { minDistance: .1, maxDistance: .2, minDuration: 1800, maxDuration: 3200 },
+        "fish-dolphin": { minDistance: .1, maxDistance: .22, minDuration: 800, maxDuration: 1600 },
+        "fish-turtle": { minDistance: .045, maxDistance: .11, minDuration: 2000, maxDuration: 3400 },
+        "fish-whale": { minDistance: .07, maxDistance: .15, minDuration: 2200, maxDuration: 3500 },
+        "fish-jelly": { minDistance: .04, maxDistance: .12, minDuration: 1600, maxDuration: 2800 },
+        "fish-cephalopod": { minDistance: .06, maxDistance: .15, minDuration: 1300, maxDuration: 2500 },
+        "fish-crustacean": { minDistance: .04, maxDistance: .11, minDuration: 1500, maxDuration: 2700 }
+      };
+      const DEFAULT = {
+        current: "",
+        people: {
+          iahn: { animal: "", passed: false, medicineSolved: false, aquarium: [], availability: {}, dirt: 0, dirtAt: Date.now() },
+          dani: { animal: "", passed: false, medicineSolved: false, aquarium: [], availability: {}, dirt: 0, dirtAt: Date.now() },
+          raul: { animal: "", passed: false, medicineSolved: false, aquarium: [], availability: {}, dirt: 0, dirtAt: Date.now() },
+          pablo: { animal: "", passed: false, medicineSolved: false, aquarium: [], availability: {}, dirt: 0, dirtAt: Date.now() },
+          patricia: { animal: "", passed: false, medicineSolved: false, aquarium: [], availability: {}, dirt: 0, dirtAt: Date.now() },
+          aitana: { animal: "", passed: false, medicineSolved: false, aquarium: [], availability: {}, dirt: 0, dirtAt: Date.now() }
+        }
+      };
+      let state = loadState();
+      const CLOUD_CONFIG = window.LOS_CHUCHAS_FIREBASE_CONFIG || {};
+      const FIREBASE_SDK_VERSION = "13.4.0";
+      let firebaseAuth = null;
+      let firestoreDb = null;
+      let firebaseApi = null;
+      let firebaseUser = null;
+      let cloudStatus = "unconfigured";
+      let cloudReady = false;
+      let cloudApplyingRemote = false;
+      let unsubscribeProfiles = null;
+      let cloudInitialSnapshot = false;
+      const cloudWriteTimers = new Map();
+      let screenName = "welcome";
+      let quizIndex = 0;
+      let quizAnswerOrder = [];
+      let quizFeedback = null;
+      let medicineHintIndexes = [];
+      let medicineFeedback = "";
+      let testReturnScreen = "people";
+      let catalogAnimalId = "";
+      let catalogQuizMode = false;
+      let selectedTool = null;
+      let selectedItemIndex = null;
+      let suppressTankClick = false;
+      let activeToolCategory = "peces";
+      let calendarOffset = 0;
+      let restartInProgress = false;
+      let toastTimer;
+      const fishMotionStates = new WeakMap();
+      const root = document.getElementById("screen");
+      const SOUND_FILES = {
+        click: "click_buton.mp3",
+        eat: "eat.mp3",
+        correct: "correct.mp3",
+        fail: "fail.mp3",
+        start: "startgame.mp3"
+      };
+      const backgroundMusic = new Audio("assets/cucha.mp3");
+      backgroundMusic.loop = true;
+      backgroundMusic.volume = 0.2;
+      backgroundMusic.preload = "auto";
+      const soundPlayers = Object.create(null);
+      Object.keys(SOUND_FILES).forEach(function (name) {
+        const audio = new Audio("assets/" + SOUND_FILES[name]);
+        audio.preload = "auto";
+        soundPlayers[name] = audio;
+      });
+      function playSound(name) {
+        const audio = soundPlayers[name];
+        if (!audio) return;
+        audio.currentTime = 0;
+        audio.play().catch(function () {});
+      }
+      function startBackgroundMusic() {
+        if (!backgroundMusic.paused) return;
+        backgroundMusic.play().then(updateMusicButton).catch(function (error) {
+          updateMusicButton();
+          if (error && error.name === "NotAllowedError") return;
+          console.error("No se pudo reproducir la música de fondo.", error);
+          notify("No se pudo reproducir la música. Comprueba que assets/cucha.mp3 esté disponible.");
+        });
+      }
+      function updateMusicButton() {
+        const button = document.getElementById("navMusic");
+        if (!button) return;
+        const playing = !backgroundMusic.paused;
+        button.textContent = playing ? "🔊" : "🔇";
+        button.title = playing ? "Pausar música de fondo" : "Activar música de fondo";
+        button.setAttribute("aria-label", button.title);
+      }
+      document.addEventListener("click", function (event) {
+        const button = event.target.closest && event.target.closest("button");
+        if (!button || button.disabled) return;
+        if (button.id !== "navMusic") startBackgroundMusic();
+        if (button.matches('[data-action="begin"], [data-action="feedFish"], [data-answer]')) return;
+        playSound("click");
+      });
+
+      function loadState() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (!parsed || typeof parsed !== "object") return structuredCloneSafe(DEFAULT);
+          const result = structuredCloneSafe(DEFAULT);
+          result.current = PEOPLE[parsed.current] ? parsed.current : "";
+          Object.keys(PEOPLE).forEach(function (id) {
+            const person = parsed.people && parsed.people[id];
+            if (!person || typeof person !== "object") return;
+            result.people[id].animal = ANIMALS[person.animal] ? person.animal : "";
+            result.people[id].passed = person.passed === true;
+            result.people[id].medicineSolved = person.medicineSolved === true;
+            result.people[id].availability = person.availability && typeof person.availability === "object" ? person.availability : {};
+            result.people[id].aquarium = Array.isArray(person.aquarium) ? person.aquarium.filter(validPlacedItem).slice(0, 80) : [];
+            result.people[id].dirt = Number.isFinite(person.dirt) ? Math.max(0, Math.min(100, person.dirt)) : 0;
+            result.people[id].dirtAt = Number.isFinite(person.dirtAt) && person.dirtAt > 0 ? person.dirtAt : Date.now();
+          });
+          return result;
+        } catch (error) {
+          console.warn("No se pudo leer el progreso guardado.", error);
+          return structuredCloneSafe(DEFAULT);
+        }
+      }
+      function structuredCloneSafe(value) { return JSON.parse(JSON.stringify(value)); }
+      function validPlacedItem(item) {
+        return item && typeof item.file === "string" && /^[0-9]{2}_[a-z0-9_]+\.(?:png|svg)$/.test(item.file) &&
+          Number.isFinite(item.x) && Number.isFinite(item.y) && item.x >= 0 && item.x <= 100 && item.y >= 0 && item.y <= 100 &&
+          (item.size === undefined || (Number.isFinite(item.size) && item.size >= .55 && item.size <= 2.4)) &&
+          (item.rotation === undefined || (Number.isFinite(item.rotation) && item.rotation >= 0 && item.rotation < 360)) &&
+          (item.layer === undefined || (Number.isInteger(item.layer) && item.layer >= 0 && item.layer < 80));
+      }
+      function isCloudConfigured() {
+        const config = CLOUD_CONFIG.firebaseConfig || {};
+        return ["apiKey", "authDomain", "projectId", "appId"].every(function (key) {
+          return typeof config[key] === "string" && config[key].trim().length > 0 && config[key].indexOf("PEGA_") !== 0;
+        });
+      }
+      function canEditCurrentProfile() {
+        return !firebaseUser || cloudReady || cloudStatus === "error";
+      }
+      function persistLocalState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch (error) { notify("No se pudo guardar en este dispositivo. Libera espacio; hasta la pecera necesita sitio."); console.error(error); }
+      }
+      function updateDirt(profile) {
+        if (!profile) return false;
+        const now = Date.now();
+        if (!Number.isFinite(profile.dirtAt) || profile.dirtAt <= 0) profile.dirtAt = now;
+        if (profile.dirt >= 100) { profile.dirtAt = now; return false; }
+        const ticks = Math.floor((now - profile.dirtAt) / 15000);
+        if (ticks <= 0) return false;
+        profile.dirt = Math.min(100, (Number(profile.dirt) || 0) + ticks);
+        profile.dirtAt += ticks * 15000;
+        return true;
+      }
+      function saveState(syncRemote) {
+        persistLocalState();
+        if (syncRemote !== false && cloudReady && !cloudApplyingRemote && firebaseUser && currentId()) {
+          queueRemoteProfileWrite(currentId());
+        }
+      }
+      async function restartCurrentProfile() {
+        const id = currentId();
+        if (!id || !PEOPLE[id] || restartInProgress) return;
+        const syncToCloud = isCloudConfigured();
+        if (syncToCloud && (!firebaseUser || !cloudReady || !firebaseApi || !firestoreDb)) {
+          notify("Espera a que la sincronización esté activa para reiniciar el perfil compartido.");
+          return;
+        }
+        const person = PEOPLE[id];
+        const scopeMessage = syncToCloud
+          ? `Se borrarán de este navegador y de Firebase todos los datos del perfil de ${person.name}: progreso, animal, pecera, disponibilidad y estado del agua.`
+          : `Firebase no está configurado: solo se borrarán los datos de ${person.name} guardados en este navegador.`;
+        const confirmed = window.confirm(
+          `¿Seguro que quieres volver a empezar con ${person.name}?\n\n${scopeMessage}\n\nElegir un nombre no verifica la identidad: cualquiera que abra la app puede seleccionar este perfil y reiniciarlo. No se borrarán las cookies ni el historial del navegador. Esta acción no se puede deshacer.`
+        );
+        if (!confirmed) return;
+
+        restartInProgress = true;
+        const button = document.getElementById("navRestart");
+        button.disabled = true;
+        const pendingWrite = cloudWriteTimers.get(id);
+        if (pendingWrite) clearTimeout(pendingWrite);
+        cloudWriteTimers.delete(id);
+        const resetProfile = {
+          animal: "",
+          passed: false,
+          medicineSolved: false,
+          aquarium: [],
+          availability: {},
+          dirt: 0,
+          dirtAt: Date.now()
+        };
+        try {
+          if (syncToCloud) {
+            try {
+              await firebaseApi.setDoc(firebaseApi.doc(firestoreDb, "profiles", id), remoteProfileData(resetProfile));
+            } catch (error) {
+              if (pendingWrite) queueRemoteProfileWrite(id);
+              reportCloudError(error, `No se pudieron reiniciar los datos de ${person.name}.`);
+              return;
+            }
+          }
+          state.people[id] = resetProfile;
+          state.current = "";
+          persistLocalState();
+          setScreen("welcome");
+          notify(`El perfil de ${person.name} vuelve a empezar. ¡Suerte con el animalito!`);
+        } finally {
+          restartInProgress = false;
+          render();
+        }
+      }
+      function currentId() { return state.current; }
+      function currentProfile() { return currentId() ? state.people[currentId()] : null; }
+      function currentAnimal() { const profile = currentProfile(); return profile && ANIMALS[profile.animal] ? ANIMALS[profile.animal] : null; }
+      function remoteProfileData(profile) {
+        return {
+          animal: profile.animal,
+          passed: profile.passed,
+          medicineSolved: profile.medicineSolved,
+          aquarium: profile.aquarium,
+          availability: profile.availability,
+          dirt: profile.dirt,
+          dirtAt: profile.dirtAt
+        };
+      }
+      function normalizeRemoteProfile(data) {
+        const profile = structuredCloneSafe(DEFAULT.people.aitana);
+        profile.animal = ANIMALS[data.animal] ? data.animal : "";
+        profile.passed = data.passed === true;
+        profile.medicineSolved = data.medicineSolved === true;
+        profile.aquarium = Array.isArray(data.aquarium) ? data.aquarium.filter(validPlacedItem).slice(0, 80) : [];
+        profile.dirt = Number.isFinite(data.dirt) ? Math.max(0, Math.min(100, data.dirt)) : 0;
+        profile.dirtAt = Number.isFinite(data.dirtAt) && data.dirtAt > 0 ? data.dirtAt : Date.now();
+        profile.availability = {};
+        if (data.availability && typeof data.availability === "object") {
+          Object.keys(data.availability).forEach(function (key) {
+            if (/^\d{4}-\d{2}-\d{2}\|(manana|tarde|noche)$/.test(key) && ["yes", "maybe", "no", "any"].indexOf(data.availability[key]) !== -1) {
+              profile.availability[key] = data.availability[key];
+            }
+          });
+        }
+        return profile;
+      }
+      function updateCloudStatus() {
+        const accountStatus = document.getElementById("accountStatus");
+        if (accountStatus) {
+          let accountText = "La sincronización con Firebase se activa automáticamente";
+          let accountState = "signed-out";
+          if (!isCloudConfigured()) {
+            accountText = "Firebase sin configurar. Completa firebase-config.js para habilitar la sesión.";
+            accountState = "error";
+          } else if (cloudStatus === "loading") {
+            accountText = "Conectando con Firebase…";
+            accountState = "loading";
+          } else if (cloudStatus === "syncing") {
+            accountText = "Conectando con los perfiles compartidos sin pedir una cuenta de correo…";
+            accountState = "syncing";
+          } else if (firebaseUser && cloudStatus === "connected") {
+            accountText = "Sincronización activa · no hace falta iniciar sesión";
+            accountState = "connected";
+          } else if (firebaseUser && cloudStatus === "error") {
+            accountText = "Conexión iniciada, pero no se pudo sincronizar";
+            accountState = "error";
+          } else if (cloudStatus === "error") {
+            accountText = "No se pudo conectar. Comprueba Firebase y que la autenticación anónima esté activada.";
+            accountState = "error";
+          }
+          accountStatus.textContent = accountText;
+          accountStatus.dataset.state = accountState;
+        }
+      }
+      function reportCloudError(error, message) {
+        cloudStatus = "error";
+        console.error(message, error);
+        notify(message + (error && error.code ? " [" + error.code + "]" : ""));
+        updateCloudStatus();
+      }
+      function queueRemoteProfileWrite(id) {
+        if (!cloudReady || !firebaseUser || !PEOPLE[id] || !firebaseApi) return;
+        if (cloudWriteTimers.has(id)) clearTimeout(cloudWriteTimers.get(id));
+        cloudWriteTimers.set(id, setTimeout(async function () {
+          cloudWriteTimers.delete(id);
+          if (!cloudReady || !firebaseUser || !PEOPLE[id]) return;
+          try {
+            await firebaseApi.setDoc(firebaseApi.doc(firestoreDb, "profiles", id), remoteProfileData(state.people[id]));
+          } catch (error) {
+            reportCloudError(error, "No se pudo guardar en la nube. Comprueba las reglas de Firestore y tu conexión.");
+          }
+        }, 700));
+      }
+      async function seedProfilesIfMissing(existingIds) {
+        if (!firebaseUser || !firebaseApi) return;
+        const missingIds = Object.keys(PEOPLE).filter(function (id) { return existingIds.indexOf(id) === -1; });
+        await Promise.all(missingIds.map(async function (id) {
+          const profileRef = firebaseApi.doc(firestoreDb, "profiles", id);
+          await firebaseApi.runTransaction(firestoreDb, async function (transaction) {
+            const existing = await transaction.get(profileRef);
+            if (!existing.exists()) transaction.set(profileRef, remoteProfileData(state.people[id]));
+          });
+        }));
+      }
+      function subscribeProfiles() {
+        if (unsubscribeProfiles) unsubscribeProfiles();
+        cloudReady = false;
+        cloudInitialSnapshot = false;
+        // Firestore security rules are not filters: an unconstrained collection
+        // query cannot prove that every possible result is one of the allowed
+        // profile IDs. Restrict the query to the known profiles so the
+        // allow-read rule can authorize it.
+        const profilesQuery = firebaseApi.query(
+          firebaseApi.collection(firestoreDb, "profiles"),
+          firebaseApi.where(firebaseApi.documentId(), "in", Object.keys(PEOPLE))
+        );
+        unsubscribeProfiles = firebaseApi.onSnapshot(profilesQuery, function (snapshot) {
+          const isInitial = !cloudInitialSnapshot;
+          cloudInitialSnapshot = true;
+          const existingProfileIds = [];
+          cloudApplyingRemote = true;
+          snapshot.forEach(function (profileSnapshot) {
+            if (!PEOPLE[profileSnapshot.id]) return;
+            state.people[profileSnapshot.id] = normalizeRemoteProfile(profileSnapshot.data());
+            existingProfileIds.push(profileSnapshot.id);
+          });
+          persistLocalState();
+          cloudApplyingRemote = false;
+          if (isInitial) {
+            cloudStatus = "syncing";
+            updateCloudStatus();
+            render();
+            seedProfilesIfMissing(existingProfileIds).then(function () {
+              if (!firebaseUser) return;
+              cloudReady = true;
+              cloudStatus = "connected";
+              updateCloudStatus();
+              render();
+              if (existingProfileIds.length < Object.keys(PEOPLE).length) notify("¡Los chuchas ya estamos conectados! La nube sí ha venido a la quedada. 🐚");
+            }).catch(function (error) {
+              reportCloudError(error, "No se pudo iniciar el perfil en Firestore. Revisa las reglas configuradas.");
+            });
+            return;
+          }
+          cloudStatus = cloudReady ? "connected" : "syncing";
+          updateCloudStatus();
+          render();
+        }, function (error) {
+          cloudReady = false;
+          reportCloudError(error, "No se pudieron leer los datos compartidos. Revisa la conexión y las reglas de Firestore.");
+        });
+      }
+      async function initCloudSync() {
+        if (!isCloudConfigured()) {
+          cloudStatus = "unconfigured";
+          updateCloudStatus();
+          return;
+        }
+        cloudStatus = "loading";
+        updateCloudStatus();
+        try {
+          const base = "https://www.gstatic.com/firebasejs/" + FIREBASE_SDK_VERSION + "/";
+          const modules = await Promise.all([
+            import(base + "firebase-app.js"),
+            import(base + "firebase-auth.js"),
+            import(base + "firebase-firestore.js")
+          ]);
+          const appSdk = modules[0], authSdk = modules[1], firestoreSdk = modules[2];
+          firebaseApi = {
+            getAuth: authSdk.getAuth,
+            onAuthStateChanged: authSdk.onAuthStateChanged,
+            signInAnonymously: authSdk.signInAnonymously,
+            collection: firestoreSdk.collection,
+            documentId: firestoreSdk.documentId,
+            doc: firestoreSdk.doc,
+            getFirestore: firestoreSdk.getFirestore,
+            onSnapshot: firestoreSdk.onSnapshot,
+            query: firestoreSdk.query,
+            runTransaction: firestoreSdk.runTransaction,
+            setDoc: firestoreSdk.setDoc,
+            where: firestoreSdk.where
+          };
+          const app = appSdk.getApps().length ? appSdk.getApp() : appSdk.initializeApp(CLOUD_CONFIG.firebaseConfig);
+          firebaseAuth = firebaseApi.getAuth(app);
+          firestoreDb = firebaseApi.getFirestore(app);
+          firebaseApi.onAuthStateChanged(firebaseAuth, function (user) {
+            if (unsubscribeProfiles) { unsubscribeProfiles(); unsubscribeProfiles = null; }
+            cloudWriteTimers.forEach(function (timer) { clearTimeout(timer); });
+            cloudWriteTimers.clear();
+            cloudReady = false;
+            cloudInitialSnapshot = false;
+            if (!user) {
+              firebaseUser = null;
+              cloudStatus = "syncing";
+              updateCloudStatus();
+              firebaseApi.signInAnonymously(firebaseAuth).catch(function (error) {
+                reportCloudError(error, "No se pudo conectar sin cuenta de correo. Activa la autenticación anónima en Firebase.");
+              });
+              return;
+            }
+            firebaseUser = user;
+            persistLocalState();
+            cloudStatus = "syncing";
+            updateCloudStatus();
+            render();
+            subscribeProfiles();
+          });
+        } catch (error) {
+          reportCloudError(error, "No se pudo cargar Firebase. Comprueba la configuración y tu conexión.");
+        }
+      }
+      function activeQuizAnimal() { return catalogQuizMode ? ANIMALS[catalogAnimalId] : currentAnimal(); }
+      function normalizeMedicineGuess(value) {
+        return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+      }
+      function missionComplete(profile) { return Boolean(profile && profile.passed && profile.medicineSolved); }
+      function hasPassed() { return missionComplete(currentProfile()); }
+      function requirePassed() {
+        if (hasPassed()) return true;
+        notify("Primero aprende sobre tu animal y encuentra su medicina en la estantería. La pecera tendrá que esperar. 🧪");
+        setScreen(!currentId() ? "people" : currentProfile().passed ? "medicine" : currentAnimal() ? "reveal" : "animalIntro");
+        return false;
+      }
+      function setScreen(name) { screenName = name; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      function notify(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.add("hidden"); }, 2600);
+      }
+      function randomBetween(min, max) {
+        return min + Math.random() * (max - min);
+      }
+      function fishMotionState(item) {
+        let motion = fishMotionStates.get(item);
+        if (!motion) {
+          motion = { timer: null, moving: false, nextMoveAt: Date.now() + randomBetween(2200, 5000) };
+          fishMotionStates.set(item, motion);
+        }
+        return motion;
+      }
+      function setFishPosition(image, item) {
+        image.style.left = item.x + "%";
+        image.style.top = item.y + "%";
+        image.style.setProperty("--item-x", item.x + "cqw");
+        image.style.setProperty("--item-left", item.x + "%");
+        image.style.setProperty("--item-y", item.y + "%");
+      }
+      function settleFishMovement(image, item) {
+        const motion = fishMotionState(item);
+        if (!motion.moving) return false;
+        if (motion.timer) clearTimeout(motion.timer);
+        const tank = image.closest(".tank");
+        const tankBounds = tank.getBoundingClientRect();
+        const imageBounds = image.getBoundingClientRect();
+        item.x = Math.max(5, Math.min(95, ((imageBounds.left + imageBounds.width / 2 - tankBounds.left - tank.clientLeft) / tank.clientWidth) * 100));
+        item.y = Math.max(8, Math.min(83, ((imageBounds.top + imageBounds.height / 2 - tankBounds.top - tank.clientTop) / tank.clientHeight) * 100));
+        motion.timer = null;
+        motion.moving = false;
+        motion.nextMoveAt = Date.now() + randomBetween(2200, 4500);
+        image.classList.remove("moving");
+        image.style.transitionDuration = "";
+        setFishPosition(image, item);
+        return true;
+      }
+      function pauseFishForSelection(image, item) {
+        const motion = fishMotionState(item);
+        settleFishMovement(image, item);
+        if (motion.timer) clearTimeout(motion.timer);
+        motion.timer = null;
+        motion.nextMoveAt = Date.now() + randomBetween(2200, 4500);
+      }
+      function moveFish(item) {
+        const profile = currentProfile();
+        const index = profile ? profile.aquarium.indexOf(item) : -1;
+        const tank = document.getElementById("tankScene");
+        if (screenName !== "aquarium" || !tank || index < 0) return;
+        if (selectedItemIndex === index) return;
+        const image = tank.querySelector(`[data-item-index="${index}"]`);
+        if (!image) return;
+        const motion = fishMotionState(item);
+        const tankBounds = tank.getBoundingClientRect();
+        const imageBounds = image.getBoundingClientRect();
+        const currentX = ((imageBounds.left + imageBounds.width / 2 - tankBounds.left - tank.clientLeft) / tank.clientWidth) * 100;
+        const currentY = ((imageBounds.top + imageBounds.height / 2 - tankBounds.top - tank.clientTop) / tank.clientHeight) * 100;
+        const angle = Math.random() * Math.PI * 2;
+        const movement = FISH_MOVEMENT[Array.from(image.classList).find(function (name) { return name.indexOf("fish-") === 0; })] || FISH_MOVEMENT["fish-school"];
+        const distance = randomBetween(tank.clientWidth * movement.minDistance, tank.clientWidth * movement.maxDistance);
+        const targetX = Math.max(7, Math.min(93, currentX + Math.cos(angle) * distance / tank.clientWidth * 100));
+        const targetY = Math.max(12, Math.min(82, currentY + Math.sin(angle) * distance / tank.clientHeight * 100));
+        const duration = randomBetween(movement.minDuration, movement.maxDuration);
+        motion.moving = true;
+        motion.target = { x: targetX, y: targetY };
+        image.classList.add("moving");
+        image.style.transitionDuration = duration + "ms";
+        void image.offsetWidth;
+        image.style.left = targetX + "%";
+        image.style.top = targetY + "%";
+        motion.timer = setTimeout(function () {
+          motion.timer = null;
+          motion.moving = false;
+          if (!image.isConnected || screenName !== "aquarium") return;
+          item.x = targetX;
+          item.y = targetY;
+          image.classList.remove("moving");
+          image.style.transitionDuration = "";
+          setFishPosition(image, item);
+          motion.nextMoveAt = Date.now() + randomBetween(2200, 6500);
+          saveState(false);
+          scheduleFishMovement(item);
+        }, duration + 80);
+      }
+      function scheduleFishMovement(item) {
+        const profile = currentProfile();
+        const index = profile ? profile.aquarium.indexOf(item) : -1;
+        if (screenName !== "aquarium" || index < 0 || selectedItemIndex === index) return;
+        const motion = fishMotionState(item);
+        if (motion.timer || motion.moving) return;
+        motion.timer = setTimeout(function () {
+          motion.timer = null;
+          moveFish(item);
+        }, Math.max(0, motion.nextMoveAt - Date.now()));
+      }
+      function settleVisibleFish() {
+        const tank = document.getElementById("tankScene");
+        const profile = currentProfile();
+        if (!tank || !profile) return;
+        let changed = false;
+        tank.querySelectorAll(".tank-item.fish.moving").forEach(function (image) {
+          const item = profile.aquarium[Number(image.dataset.itemIndex)];
+          if (item && settleFishMovement(image, item)) changed = true;
+        });
+        if (changed) saveState(false);
+      }
+      function esc(value) {
+        return String(value).replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+      }
+      function progressWidth() {
+        const widths = { welcome: 0, people: 10, animalIntro: 17, animal: 24, reveal: 34, quiz: 52, medicine: 72, graduation: 84, aquarium: 92, calendar: 100, shared: 100, tests: 100 };
+        return widths[screenName] || 0;
+      }
+      function render() {
+        settleVisibleFish();
+        document.getElementById("progress").style.width = progressWidth() + "%";
+        updateCloudStatus();
+        const selectedPerson = currentId() ? PEOPLE[currentId()] : null;
+        const brandMark = document.getElementById("brandMark");
+        const profilePortrait = document.getElementById("navProfilePortrait");
+        brandMark.classList.toggle("hidden", Boolean(selectedPerson));
+        profilePortrait.classList.toggle("hidden", !selectedPerson);
+        if (selectedPerson) {
+          profilePortrait.src = selectedPerson.portrait;
+          profilePortrait.alt = `Perfil de ${selectedPerson.name}`;
+          profilePortrait.title = selectedPerson.name;
+        } else {
+          profilePortrait.removeAttribute("src");
+          profilePortrait.alt = "";
+          profilePortrait.removeAttribute("title");
+        }
+        const restartButton = document.getElementById("navRestart");
+        restartButton.disabled = !currentId() || restartInProgress;
+        restartButton.title = currentId() ? `Reiniciar el perfil de ${PEOPLE[currentId()].name}` : "Elige un perfil para reiniciar";
+        restartButton.setAttribute("aria-label", restartButton.title);
+        const unlocked = hasPassed();
+        ["navTank", "navCalendar", "navTests"].forEach(function (id) {
+          const button = document.getElementById(id);
+          button.disabled = !unlocked;
+          button.title = unlocked ? (id === "navTank" ? "Peceras" : id === "navCalendar" ? "Calendario de coincidencias" : "Catálogo de tests") : "Completa el test y el criptograma para desbloquear la pecera";
+        });
+        const page = {
+          welcome: renderWelcome, people: renderPeople, animalIntro: renderAnimalIntro, animal: renderAnimals, tests: renderTestCatalog, reveal: renderReveal,
+          quiz: renderQuiz, medicine: renderMedicine, graduation: renderGraduation,
+          aquarium: renderAquarium, calendar: renderCalendar, shared: renderShared
+        }[screenName] || renderWelcome;
+        root.innerHTML = page();
+        bind();
+      }
+      function renderWelcome() {
+        return `<div class="center welcome-screen">
+          <div class="welcome-heading">
+            <h1><span>chucha's</span> <span class="welcome-title-accent">time</span></h1>
+          </div>
+          <div class="welcome-body">
+            <div class="welcome-note"><p class="lede">Hola, mis queridos chuchas. Este es un pequeño comunicado para que sepáis que sigo viva. Siento haber estado tan ausente; espero poder recuperar pronto la normalidad. Os pido perdón de la mejor manera que sé con este pequeño momento interactivo. Os tengo presentes, un beso en la frente mi gente. La semana que viene prometo mínimo un discorcito... Esque tengo muchísimo curro chavales… así que para agilizarme la vida igual me podeis ayudar.</p></div>
+            <div class="quote-box">¿Me echas una mano?</div>
+          </div>
+          <div class="welcome-action">
+          <div class="button-row"><button class="primary" data-action="begin">VALE</button></div>
+          </div>
+        </div>`;
+      }
+      function renderPeople() {
+        return `<div class="people-screen mobile-screen">
+          <div><p class="eyebrow">Fase 01 · Censo de criaturas sospechosas</p><h2>Antes de continuar…</h2>
+          <p class="lede">Elige tu nombre para continuar.</p></div>
+          <div class="people-grid">${Object.keys(PEOPLE).map(function (id) {
+            const person = PEOPLE[id];
+            const saved = state.people[id].animal;
+            return `<button class="choice-card" data-person="${id}">
+              <img class="portrait" src="${person.portrait}" alt="" aria-hidden="true" loading="lazy">
+              <span class="person-card-copy"><strong>${person.emoji} ${person.name.toUpperCase()}</strong>
+                ${saved && ANIMALS[saved] ? `<img class="person-animal-icon" src="${ANIMALS[saved].image}" alt="${esc(ANIMALS[saved].name)}" title="${esc(ANIMALS[saved].name)}" loading="lazy">` : ""}
+              </span>
+            </button>`;
+          }).join("")}</div>
+        </div>`;
+      }
+      function renderAnimalIntro() {
+        return `<div class="animal-intro-screen mobile-screen center">
+          <div><p class="eyebrow">Fase 02 · Necesito vuestra ayuda</p>
+            <h2>Tengo unos animalitos malitos…</h2>
+            <div class="quote-box"><p>Ya sabes que soy oceanógrafa. Ahora estoy haciendo unas prácticas de ictiopatología y tengo varios animalitos malitos que curar... cada vez se encuentran peor. Son muchos, y no puedo con todos yo sola.</p>
+              <p>¿Me echas una mano para curar a uno? 🐠</p></div>
+          </div>
+          <div class="button-row"><button class="primary" data-action="chooseAnimal">CLARO, VAMOS →</button></div>
+        </div>`;
+      }
+      function rosterHTML() {
+        return `<div class="roster">${Object.keys(PEOPLE).map(function (id) {
+          const person = PEOPLE[id], profile = state.people[id], animal = ANIMALS[profile.animal];
+          return `<span class="roster-chip">${animal ? `<img src="${animal.image}" alt="">` : `<span class="roster-avatar" aria-hidden="true">${person.initials}</span>`}${person.name}: ${animal ? animal.name : "por descubrir"}</span>`;
+        }).join("")}</div>`;
+      }
+      function renderAnimals() {
+        const person = PEOPLE[currentId()];
+        return `<div class="animal-selection-screen mobile-screen">
+          <div><p class="eyebrow">Fase 03 · Elige a quién vas a cuidar</p><h2>¿Qué animalito quieres curar?</h2>
+          <p class="lede"><b>${person.emoji} ${person.name}</b>, elige a la criatura que quieras ayudar. Si crees que alguna se parece a ti te recomiendo escogerla. Así os llevaréis mejor.</p></div>
+          <div class="animal-grid">${Object.keys(ANIMALS).map(function (id) {
+            const animal = ANIMALS[id];
+            return `<button class="choice-card animal-card" data-animal="${id}">
+              <img src="${animal.image}" alt="${animal.name}" loading="lazy">
+              <span><strong>${animal.emoji} ${animal.name}</strong><small>${animal.line}</small></span>
+            </button>`;
+          }).join("")}</div>${rosterHTML()}
+        </div>`;
+      }
+      function renderTestCatalog() {
+        return `<div class="test-catalog-screen mobile-screen">
+          <div><p class="eyebrow">Archivo de preguntas que nadie pidió</p><h2>Catálogo de tests</h2>
+          <p class="lede">Puedes hacer otros tests de tres preguntas. Son opcionales y no cambian tu criatura; solo ponen a prueba cuánto ocupas la memoria con datos marinos.</p></div>
+          <div class="animal-grid test-catalog-grid">${Object.keys(ANIMALS).map(function (id) {
+            const animal = ANIMALS[id];
+            return `<button class="choice-card animal-card" data-catalog-animal="${id}" aria-label="Hacer el test de ${animal.name}">
+              <img src="${animal.image}" alt="" loading="lazy">
+              <span><strong>${animal.name}</strong><small>3 preguntas · Test marino</small></span>
+            </button>`;
+          }).join("")}</div>
+          <div class="button-row"><button class="secondary" data-action="closeTests">← Volver a la misión</button></div>
+        </div>`;
+      }
+      function renderReveal() {
+        const animal = currentAnimal();
+        if (!animal) return renderAnimals();
+        return `<div class="reveal-screen mobile-screen center"><p class="eyebrow">Fase 04 · Animalito elegido</p>
+          <img class="animal-hero" src="${animal.image}" alt="${animal.name}">
+          <h2>${animal.emoji} ${animal.name.toUpperCase()}</h2>
+          <div class="quote-box"><b>Has elegido cuidar al ${animal.name.toLowerCase()}.</b><p>Sí… tiene un poco tu cara.</p><p>${animal.story}</p></div>
+          <p>Pero, para asegurarnos de que sabes lo suficiente para hacerte cargo de ella, vamos a responder unas preguntas… ¡no vaya a ser que la mates! 🔬</p>
+          <div class="button-row"><button class="primary" data-action="startQuiz">VAMOS A RESPONDER →</button></div>${rosterHTML()}</div>`;
+      }
+      function renderQuiz() {
+        const animal = activeQuizAnimal();
+        const question = animal.quiz[quizIndex];
+        const answerOrder = quizAnswerOrder.length ? quizAnswerOrder : question[1].map(function (_, index) { return index; });
+        const nextLabel = catalogQuizMode && quizIndex === 2 ? "VOLVER AL CATÁLOGO ↩" : quizIndex === 2 ? "VER MI RESULTADO →" : "SIGUIENTE PREGUNTA →";
+        const feedback = quizFeedback ? `<div class="feedback ${quizFeedback.correct ? "good" : "bad"}">${quizFeedback.text}${quizFeedback.correct ? `<div class="button-row"><button class="secondary" data-action="nextQuestion">${nextLabel}</button></div>` : `<div class="button-row"><button class="secondary" data-action="retry">INTENTAR OTRA VEZ ↻</button></div>`}</div>` : "";
+        return `<div class="quiz-screen mobile-screen">
+          <div class="center"><p class="eyebrow">${catalogQuizMode ? "Test opcional (nadie te obliga)" : "Fase 05 · Preguntas para cuidar a esta criatura"} · ${animal.emoji} ${animal.name}</p><div class="step-dots">${[0,1,2].map(function (index) { return `<i class="${index < quizIndex ? "done" : ""}"></i>`; }).join("")}</div></div>
+          <div class="question-card"><p class="eyebrow">Pregunta ${quizIndex + 1} / 3 · Ya casi puedes presumir</p><h3>${question[0]}</h3>
+          <div class="answers">${answerOrder.map(function (answerIndex, index) { return `<button class="answer" data-answer="${answerIndex}">${String.fromCharCode(65 + index)} · ${question[1][answerIndex]}</button>`; }).join("")}</div>${feedback}</div>
+        </div>`;
+      }
+      function renderMedicine() {
+        const animal = currentAnimal();
+        const word = MEDICINE_NAME.split("").map(function (letter, index) {
+          return `<span aria-label="${medicineHintIndexes.indexOf(index) !== -1 ? letter : "letra oculta"}">${medicineHintIndexes.indexOf(index) !== -1 ? letter : "_"}</span>`;
+        }).join(" ");
+        return `<div class="medicine-screen mobile-screen center"><p class="eyebrow">Fase 06 · La estantería de urgencias</p>
+          <h2>🧴 Encuentra la medicina</h2>
+          <p class="lede">Ya sabes más sobre tu ${animal ? animal.name.toLowerCase() : "animalito"}. En esta estantería hay un frasco que puede ayudarle, pero la etiqueta está escrita en clave.</p>
+          <div class="medicine-shelf">
+            <div class="medicine-bottles" aria-hidden="true"><span class="medicine-bottle">🧴</span><span class="medicine-bottle">🧪</span><span class="medicine-bottle">💊</span></div>
+            <p><b>Criptograma de la etiqueta:</b></p>
+            <p class="medicine-riddle">Comprimidos obtenidos de la mezcla de los principios activos de durazno, abedul, imanes y carbón</p>
+            <p class="medicine-question">¿Cómo se llama la medicina? (9)</p>
+            <div class="medicine-word" aria-live="polite" aria-label="Letras reveladas">${word}</div>
+          </div>
+          <form id="medicineForm" class="medicine-form">
+            <label for="medicineGuess">Nombre de la medicina</label>
+            <input id="medicineGuess" name="medicine" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+            <p id="medicineFeedback" class="medicine-feedback" role="status">${medicineFeedback}</p>
+            <div class="button-row"><button class="secondary" type="button" data-action="medicineHint">💡 Dame una pista</button><button class="primary" type="submit">DAR LA MEDICINA →</button></div>
+          </form>
+        </div>`;
+      }
+      function renderGraduation() {
+        const animal = currentAnimal();
+        return `<div class="graduation-screen mobile-screen center"><p class="eyebrow">Fase 07 · Misión cumplida</p><div class="seal">ANIMALITO SALVADO · TEST + CRIPTOGRAMA</div>
+          <h1>🌊 ¡Lo has conseguido!</h1>
+          <div class="quote-box"><b>¡Muchas gracias por tu ayuda!</b><p>Has salvado a ${animal ? animal.emoji + " " + animal.name : "este animalito"}. Ya tiene su medicina y se encuentra mucho mejor. Como agradecimiento, te regalo una pecera. 🐠</p></div>
+          <p>Decórala a tu gusto, los demás la podrán ver (creo...). Y también he hecho un calendario de coincidencia. Por si algún día os apetece quedar, el calendario de coincidencias siempre estará disponible para consultar la disponibilidad del todos.</p>
+          <div class="button-row"><button class="primary" data-action="goTank">RECOGER MI PECERA</button><button class="secondary" data-action="goCalendar">VER CALENDARIO DE COINCIDENCIAS</button></div></div>`;
+      }
+      function placedItemsHTML(items, editable) {
+        return items.map(function (item, index) {
+          const size = Number.isFinite(item.size) ? Math.max(.55, Math.min(2.4, item.size)) : 1;
+          const rotation = Number.isFinite(item.rotation) ? item.rotation : 0;
+          const layer = Number.isInteger(item.layer) ? Math.max(0, Math.min(79, item.layer)) : index;
+          const selected = editable && selectedItemIndex === index;
+          const isFish = item.category === "peces";
+          const motion = FISH_MOTIONS[item.file] || "fish-school";
+          return `<img class="tank-item ${isFish ? "fish " + motion : ""} ${editable ? "editable" : ""} ${selected ? "selected" : ""}" src="assets/${item.file}" alt="${esc(item.label || "Elemento de pecera")}" style="left:${item.x}%;top:${item.y}%;--item-x:${item.x}cqw;--item-left:${item.x}%;--item-y:${item.y}%;--float-duration:${1.7 + (index % 4) * .16}s;--float-delay:${index * -.31}s;--item-scale:${size};--item-rotation:${rotation}deg;--item-flip:${item.flip ? -1 : 1};z-index:${2 + layer}" ${editable ? `data-item-index="${index}" title="Selecciona y arrastra ${esc(item.label || "el objeto")}"` : ""}>`;
+        }).join("");
+      }
+      function tankHTML(items, editable, dirt) {
+        return `<div class="tank" ${editable ? 'id="tankScene" aria-label="Tu pecera. Arrastra los objetos para moverlos y toca el agua para colocar elementos."' : 'aria-label="Pecera decorada"'}>
+          <span class="waterline"></span><span class="tank-bubble one"></span><span class="tank-bubble two"></span><span class="tank-bubble three"></span>
+          <span class="tank-grime" style="--grime:${Math.max(0, Math.min(100, dirt || 0)) / 100}"></span>
+          ${editable ? `<span class="tank-hint"></span>` : ""}
+          ${placedItemsHTML(items, editable)}</div>`;
+      }
+      function aquariumDisplay(id) {
+        const profile = state.people[id], person = PEOPLE[id], animal = ANIMALS[profile.animal];
+        return `<div class="question-card"><div class="profile-strip"><b>${person.emoji} Pecera de ${person.name}</b><span>${animal ? animal.emoji + " " + animal.name : "Sin criatura elegida"}</span></div>${tankHTML(profile.aquarium, false, profile.dirt)}</div>`;
+      }
+      function renderAquarium() {
+        const person = PEOPLE[currentId()];
+        const profile = currentProfile(), aquarium = profile.aquarium;
+        const editable = canEditCurrentProfile();
+        if (editable && updateDirt(profile)) saveState(false);
+        const dirt = Math.round(profile.dirt);
+        const selected = Number.isInteger(selectedItemIndex) ? aquarium[selectedItemIndex] : null;
+        const tools = ASSETS[activeToolCategory];
+        const objectToolbar = editable ? `<div class="object-toolbar" aria-label="Controles del objeto seleccionado">
+          ${selected ? `<span class="object-toolbar-label">🔧 ${esc(selected.label || "Objeto")} · ${Math.round((selected.size || 1) * 100)}%</span>
+            <button class="tank-icon-button" data-action="sizeDown" title="Hacer más pequeño" aria-label="Hacer más pequeño">➖</button>
+            <button class="tank-icon-button" data-action="sizeUp" title="Hacer más grande" aria-label="Hacer más grande">➕</button>
+            <button class="tank-icon-button" data-action="rotateLeft" title="Girar a la izquierda" aria-label="Girar a la izquierda">↶</button>
+            <button class="tank-icon-button" data-action="rotateRight" title="Girar a la derecha" aria-label="Girar a la derecha">↷</button>
+            <button class="tank-icon-button" data-action="sendBack" title="Mandar atrás" aria-label="Mandar atrás">⏬</button>
+            <button class="tank-icon-button" data-action="bringFront" title="Traer adelante" aria-label="Traer adelante">⏫</button>
+            <button class="tank-icon-button" data-action="removeSelected" title="Quitar objeto" aria-label="Quitar objeto">🗑️</button>
+            <button class="tank-icon-button" data-action="deselectItem" title="Deseleccionar objeto" aria-label="Deseleccionar objeto">✖️</button>` : `<span class="object-toolbar-label"></span>`}
+        </div>` : "";
+        const careToolbar = editable ? `<div class="care-toolbar" aria-label="Cuidado y opciones de la pecera">
+          <button class="tank-icon-button" data-action="cleanTank" title="Limpiar el agua (sí, toca)" aria-label="Limpiar el agua">🧽</button>
+          <button class="tank-icon-button" data-action="feedFish" title="Dar de comer a los peces" aria-label="Dar de comer a los peces">🍤</button>
+          <button class="tank-icon-button" data-action="removeAll" title="Vaciar objetos (decisión irreversible, bueno, casi)" aria-label="Vaciar objetos">🧺</button>
+        </div>` : "";
+        const editorControls = editable ? `<p class="tiny muted">${selected ? "Toca el objeto otra vez o ✖️ para deseleccionarlo. La burocracia no admite recursos." : selectedTool ? "Toca ✖️ en la bandeja para cancelar. El objeto no tenía expectativas." : "Arrastra los objetos; toca un pez para ver sus controles. Los únicos seres de este grupo que responden al contacto."}</p>
+          <div class="tool-tabs">${[["peces","🐟","Peces"],["plantas","🌿","Algas y corales"],["adornos","💎","Tesoros"]].map(function (entry) { return `<button class="tool-tab ${activeToolCategory === entry[0] ? "active" : ""}" data-category="${entry[0]}" title="${entry[2]}" aria-label="${entry[2]}">${entry[1]}</button>`; }).join("")}</div>
+          ${selectedTool ? `<div class="toolbox-heading"><button class="tank-icon-button" data-action="clearTool" title="Deseleccionar ${esc(selectedTool.label)}" aria-label="Deseleccionar ${esc(selectedTool.label)}">✖️</button></div>` : ""}
+          <div class="toolbox" aria-label="Elementos disponibles">${tools.map(function (entry) { const selected = selectedTool && selectedTool.file === entry[0]; return `<button class="tool-item ${selected ? "selected" : ""}" data-tool="${entry[0]}" data-label="${entry[1]}" title="${entry[1]}" aria-label="${entry[1]}" aria-pressed="${selected ? "true" : "false"}"><img src="assets/${entry[0]}" alt=""></button>`; }).join("")}</div>` :
+          `<p class="tiny muted">👀 Estás viendo la pecera de otra chucha. Cambia la tripulación para ver y editar otra pecera.</p>`;
+        return `<p class="eyebrow">Interiorismo submarino · ${person.emoji} ${person.name}</p><h2>Diseña tu pecera</h2>
+          <p class="lede">Elige peces, algas, corales y tesoros. Arrástralos para moverlos; selecciónalos para cambiar tamaño, giro o capa. Por fin, una propiedad que puedes ordenar sin llamar al casero.</p>
+          <div class="profile-strip"><label for="profileSelect"><b>Tripulación:</b></label><select class="profile-select" id="profileSelect">${Object.keys(PEOPLE).map(function (id) { return `<option value="${id}" ${id === currentId() ? "selected" : ""}>${PEOPLE[id].emoji} ${PEOPLE[id].name}</option>`; }).join("")}</select><span class="tiny">${aquarium.length} elementos</span></div>
+          <div class="tank-care"><span>${dirt < 20 ? "💧 Agua cristalina. Presume con moderación." : dirt < 55 ? "El agua empieza a ensuciarse. Como la cocina." : dirt < 85 ? "🟤 La pecera pide limpieza por escrito." : "🐠 Emergencia: el agua ha presentado su dimisión."}</span><b>${dirt}%</b><meter class="cleanliness-meter" min="0" max="100" value="${dirt}" aria-label="Nivel de suciedad"></meter></div>
+          ${objectToolbar}${careToolbar}${tankHTML(aquarium, editable, dirt)}${editorControls}
+          <p class="tiny muted">El agua se ensucia con el tiempo, igual que todo lo demás. Límpiala y alimenta a los peces: son los únicos de este grupo que agradecen la gestión.</p>`;
+      }
+      function mondayOf(date) {
+        const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const day = (result.getDay() + 6) % 7;
+        result.setDate(result.getDate() - day);
+        return result;
+      }
+      function dateKey(date) {
+        return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+      }
+      function dateLabel(date, options) {
+        return new Intl.DateTimeFormat("es-ES", options).format(date);
+      }
+      function weekDates() {
+        const start = mondayOf(new Date());
+        start.setDate(start.getDate() + calendarOffset * 7);
+        return Array.from({ length: 7 }, function (_, index) { const date = new Date(start); date.setDate(start.getDate() + index); return date; });
+      }
+      const SLOTS = [["manana", "☀️ Mañana"], ["tarde", "🌅 Tarde"], ["noche", "🌙 Noche"]];
+      const STATUSES = ["", "yes", "maybe", "no", "any"];
+      const STATUS_LABEL = { "": "Toca para elegir", yes: "Me viene bien", maybe: "Podría ser", no: "No puedo", any: "Me da igual" };
+      function cellStatus(id, date, slot) {
+        return state.people[id].availability[date + "|" + slot] || "";
+      }
+      function getMatches(dates) {
+        const results = [];
+        dates.forEach(function (date) {
+          SLOTS.forEach(function (slot) {
+            const values = Object.keys(PEOPLE).map(function (id) { return cellStatus(id, dateKey(date), slot[0]); });
+            const confirmed = values.filter(function (value) { return value === "yes"; }).length;
+            const possible = values.filter(function (value) { return value === "maybe" || value === "any"; }).length;
+            const filled = values.filter(Boolean).length;
+            const unavailable = values.filter(function (value) { return value === "no"; }).length;
+            if (filled > 0) results.push({ date: date, slot: slot, values: values, confirmed: confirmed, possible: possible, filled: filled, unavailable: unavailable, score: confirmed * 2 + possible, allAvailable: unavailable === 0 && filled === Object.keys(PEOPLE).length });
+          });
+        });
+        return results.sort(function (a,b) { return Number(b.allAvailable) - Number(a.allAvailable) || b.score - a.score || b.filled - a.filled || a.date - b.date; });
+      }
+      function renderCalendar() {
+        const dates = weekDates(), matches = getMatches(dates);
+        const editable = canEditCurrentProfile();
+        const heading = dateLabel(dates[0], { day: "numeric", month: "short" }) + " – " + dateLabel(dates[6], { day: "numeric", month: "short" });
+        const rows = SLOTS.map(function (slot) {
+          return `<tr><th class="slot-label">${slot[1]}</th>${dates.map(function (date) {
+            const key = dateKey(date), status = cellStatus(currentId(), key, slot[0]);
+            const icons = Object.keys(PEOPLE).filter(function (id) { return cellStatus(id, key, slot[0]); }).map(function (id) {
+              const profile = state.people[id], person = PEOPLE[id], title = `${person.name}: ${STATUS_LABEL[cellStatus(id, key, slot[0])]}`;
+              return profile.animal
+                ? `<img src="${ANIMALS[profile.animal].image}" alt="${person.name}" title="${title}">`
+                : `<span class="roster-avatar" title="${title}">${person.initials}</span>`;
+            }).join("");
+            const statusMark = { yes: "✓", maybe: "?", no: "×", any: "=" }[status] || "＋";
+            return `<td><button class="slot-button ${status}" data-date="${key}" data-slot="${slot[0]}" ${editable ? "" : "disabled"} aria-label="${dateLabel(date, { weekday: "long", day: "numeric", month: "long" })}, ${slot[1]}. ${STATUS_LABEL[status]}${editable ? "" : ". Solo lectura"}">
+              <span class="slot-avatars">${icons}</span><span class="slot-label-text">${statusMark}</span></button></td>`;
+          }).join("")}</tr>`;
+        }).join("");
+        const matchesHTML = matches.length ? `<ol class="match-list">${matches.slice(0, 5).map(function (match, index) {
+          return `<li class="match-card ${index === 0 && match.allAvailable ? "best" : ""}"><b>${index === 0 && match.allAvailable ? "🐋 MILAGRO LOGÍSTICO · " : (index + 1) + ". "}${dateLabel(match.date, { weekday: "long", day: "numeric", month: "long" })} · ${match.slot[1].replace(/^[^ ]+ /, "")}</b><br><span class="tiny">${match.confirmed}/${Object.keys(PEOPLE).length} disponibles · ${match.possible} podrían · ${match.unavailable ? match.unavailable + " no pueden" : match.filled < Object.keys(PEOPLE).length ? (Object.keys(PEOPLE).length - match.filled) + " por responder (la diplomacia sigue en curso)" : "sin incompatibilidades conocidas, qué sospechoso"}</span></li>`;
+        }).join("")}</ol>` : `<p class="tiny muted">Aún no hay disponibilidad. El calendario no se rellena con fuerza de voluntad, por desgracia.</p>`;
+        return `<div class="calendar-screen mobile-screen"><p class="eyebrow">Opcional · Para cuando os apetezca quedar</p><h2>📅 Calendario de coincidencias</h2>
+          <div class="profile-strip"><label for="profileSelect"><b>Estoy marcando como:</b></label><select class="profile-select" id="profileSelect">${Object.keys(PEOPLE).map(function (id) { return `<option value="${id}" ${id === currentId() ? "selected" : ""}>${PEOPLE[id].emoji} ${PEOPLE[id].name}</option>`; }).join("")}</select></div>
+          <p class="lede">${editable ? "Toca una casilla para indicar tu disponibilidad. Repite para cambiar: bien → podría → no puedo → me da igual → borrar." : "Estás viendo la disponibilidad de otra persona. En modo local no puedes editar sus casillas: la democracia tiene límites técnicos."}</p>
+          <div class="availability-legend"><div class="legend-item"><b>🟢</b> Me viene bien</div><div class="legend-item"><b>🟡</b> Podría ser</div><div class="legend-item"><b>🔴</b> No puedo</div><div class="legend-item"><b>⚪</b> Me da igual</div></div>
+          <div class="week-nav"><button class="secondary" data-action="prevWeek">← Semana anterior</button><b class="tiny">${heading}</b><button class="secondary" data-action="nextWeek">Semana siguiente →</button></div>
+          <div class="calendar-wrap"><table class="calendar"><thead><tr><th>Momento</th>${dates.map(function (date) { return `<th>${dateLabel(date, { weekday: "short" }).toUpperCase()}<br>${dateLabel(date, { day: "numeric" })}</th>`; }).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
+          <h3>🔬 Informe de viabilidad (sin garantías)</h3>${matchesHTML}
+          <h3>🐠 Personal involucrado</h3>${rosterHTML()}
+          <div class="section-nav"><button class="nav-button" data-action="goTank">🐠 Visitar las peceras (sin cita previa)</button></div>
+        </div>`;
+      }
+      function renderShared() {
+        return `<div class="shared-screen mobile-screen center"><div class="seal">MENSAJE EN BOTELLA · CORREO SUBMARINO</div><h2>🔗 Pecera compartida</h2>
+          <p class="lede">Te han enviado una pecera. Se aceptan elogios, sugerencias y depósitos de diamantes.</p>
+          ${aquariumDisplay(currentId())}
+          <div class="button-row"><button class="primary" data-action="goCalendar">VER EL CALENDARIO →</button><button class="secondary" data-action="goTank">IR A MI PECERA</button></div></div>`;
+      }
+      function bind() {
+        root.querySelectorAll("[data-action]").forEach(function (button) {
+          button.addEventListener("click", function () { action(button.dataset.action); });
+        });
+        root.querySelectorAll("[data-person]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            const id = button.dataset.person;
+            state.current = id;
+            saveState();
+            if (missionComplete(state.people[id])) setScreen("aquarium");
+            else if (state.people[id].passed) setScreen("medicine");
+            else if (state.people[id].animal) setScreen("reveal");
+            else setScreen("animalIntro");
+          });
+        });
+        root.querySelectorAll("[data-animal]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            const profile = currentProfile();
+            profile.animal = button.dataset.animal;
+            profile.passed = false;
+            profile.medicineSolved = false;
+            medicineHintIndexes = [];
+            medicineFeedback = "";
+            saveState();
+            setScreen("reveal");
+          });
+        });
+        root.querySelectorAll("[data-catalog-animal]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            catalogAnimalId = button.dataset.catalogAnimal;
+            catalogQuizMode = true;
+            quizIndex = 0;
+            quizAnswerOrder = shuffledAnswerOrder(ANIMALS[catalogAnimalId].quiz[quizIndex]);
+            quizFeedback = null;
+            setScreen("quiz");
+          });
+        });
+        root.querySelectorAll("[data-answer]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            const animal = activeQuizAnimal(), correct = Number(button.dataset.answer) === animal.quiz[quizIndex][2];
+            playSound(correct ? "correct" : "fail");
+            quizFeedback = correct
+              ? { correct: true, text: `<b>✅ ${randomMessage(CORRECT_MESSAGES)}</b><br>${quizIndex === 2 ? (catalogQuizMode ? "3/3. Test superado. Tu misión principal sigue exactamente donde la dejaste." : "3/3. Ya conoces mejor a tu animalito. Ahora toca buscar su medicina en la estantería.") : "Siguiente pregunta, chucha."}` }
+              : { correct: false, text: `<b>❌ ${randomMessage(WRONG_MESSAGES)}</b><br>Venga, inténtalo otra vez, chucha.` };
+            render();
+          });
+        });
+        const medicineForm = root.querySelector("#medicineForm");
+        if (medicineForm) {
+          medicineForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const guess = normalizeMedicineGuess(medicineForm.elements.medicine.value);
+            const feedback = root.querySelector("#medicineFeedback");
+            if (guess === MEDICINE_NAME) {
+              const profile = currentProfile();
+              profile.medicineSolved = true;
+              medicineFeedback = "";
+              saveState();
+              setScreen("graduation");
+            } else {
+              feedback.textContent = guess === "abducarim"
+                ? "¡Casiii, es con k!"
+                : "Esa etiqueta no es la medicina correcta. Prueba otra vez; la estantería no se va a mover.";
+            }
+          });
+          medicineForm.elements.medicine.addEventListener("input", function () {
+            const feedback = root.querySelector("#medicineFeedback");
+            if (feedback) feedback.textContent = "";
+          });
+        }
+        root.querySelectorAll("[data-category]").forEach(function (button) {
+          button.addEventListener("click", function () { activeToolCategory = button.dataset.category; selectedTool = null; render(); });
+        });
+        root.querySelectorAll("[data-tool]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            const sameSelection = selectedTool && selectedTool.file === button.dataset.tool;
+            selectedTool = sameSelection ? null : { file: button.dataset.tool, label: button.dataset.label, category: activeToolCategory };
+            selectedItemIndex = null;
+            render();
+          });
+        });
+        const tank = document.getElementById("tankScene");
+        if (tank) root.querySelectorAll("[data-item-index]").forEach(function (image) {
+          image.addEventListener("pointerdown", function (event) {
+            const index = Number(image.dataset.itemIndex);
+            const profile = currentProfile(), item = profile.aquarium[index];
+            if (!item) return;
+            event.preventDefault();
+            const wasSelected = selectedItemIndex === index;
+            const bounds = tank.getBoundingClientRect();
+            if (item.category === "peces") pauseFishForSelection(image, item);
+            selectedItemIndex = index;
+            selectedTool = null;
+            suppressTankClick = true;
+            image.classList.add("selected");
+            const startX = event.clientX, startY = event.clientY;
+            const originX = item.x, originY = item.y;
+            let moved = false;
+            if (image.setPointerCapture) image.setPointerCapture(event.pointerId);
+            function move(moveEvent) {
+              if (moveEvent.pointerId !== event.pointerId) return;
+              if (Math.abs(moveEvent.clientX - startX) + Math.abs(moveEvent.clientY - startY) > 3) moved = true;
+              item.x = Math.max(4, Math.min(96, originX + ((moveEvent.clientX - startX) / bounds.width) * 100));
+              item.y = Math.max(8, Math.min(83, originY + ((moveEvent.clientY - startY) / bounds.height) * 100));
+              image.style.left = item.x + "%";
+              image.style.top = item.y + "%";
+              image.style.setProperty("--item-x", item.x + "cqw");
+              image.style.setProperty("--item-left", item.x + "%");
+              image.style.setProperty("--item-y", item.y + "%");
+            }
+            function finish() {
+              image.removeEventListener("pointermove", move);
+              image.removeEventListener("pointerup", finish);
+              image.removeEventListener("pointercancel", finish);
+              if (moved) saveState();
+              else if (wasSelected) selectedItemIndex = null;
+              render();
+              setTimeout(function () { suppressTankClick = false; }, 350);
+            }
+            image.addEventListener("pointermove", move);
+            image.addEventListener("pointerup", finish, { once: true });
+            image.addEventListener("pointercancel", finish, { once: true });
+          });
+        });
+        if (tank) tank.addEventListener("click", function (event) {
+          if (suppressTankClick) { suppressTankClick = false; return; }
+          if (event.target.closest("[data-item-index]")) return;
+          if (!selectedTool) {
+            if (selectedItemIndex !== null) { selectedItemIndex = null; render(); }
+            else notify("Elige algo de la bandeja antes de tocar el agua. La telepatía aún está en beta.");
+            return;
+          }
+          if (currentProfile().aquarium.length >= 80) { notify("¡Pecera llena! Hay 80 cosas. Esto ya es un trastero con agua."); return; }
+          const bounds = tank.getBoundingClientRect();
+          const x = Math.max(5, Math.min(95, ((event.clientX - bounds.left) / bounds.width) * 100));
+          const y = Math.max(8, Math.min(83, ((event.clientY - bounds.top) / bounds.height) * 100));
+          const aquarium = currentProfile().aquarium;
+          const item = { file: selectedTool.file, label: selectedTool.label, category: selectedTool.category, x: x, y: y, size: 1, layer: aquarium.length };
+          aquarium.push(item);
+          if (item.category === "peces") {
+            selectedItemIndex = null;
+            fishMotionStates.set(item, { timer: null, moving: false, nextMoveAt: Date.now() + 2000 });
+          } else selectedItemIndex = aquarium.length - 1;
+          saveState(); render();
+        });
+        root.querySelectorAll("#profileSelect").forEach(function (select) {
+          select.addEventListener("change", function () {
+            state.current = select.value;
+            selectedItemIndex = null;
+            selectedTool = null;
+            saveState();
+            if (hasPassed()) render();
+            else setScreen(currentAnimal() ? "reveal" : "animalIntro");
+          });
+        });
+        root.querySelectorAll("[data-date]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            if (!canEditCurrentProfile()) return;
+            const profile = currentProfile(), key = button.dataset.date + "|" + button.dataset.slot;
+            const index = STATUSES.indexOf(profile.availability[key] || "");
+            const next = STATUSES[(index + 1) % STATUSES.length];
+            if (next) profile.availability[key] = next; else delete profile.availability[key];
+            saveState(); render();
+          });
+        });
+        if (tank && screenName === "aquarium") {
+          currentProfile().aquarium.forEach(function (item) {
+            if (item.category === "peces") scheduleFishMovement(item);
+          });
+        }
+      }
+      function selectedTankItem() {
+        const profile = currentProfile();
+        return profile && Number.isInteger(selectedItemIndex) ? profile.aquarium[selectedItemIndex] : null;
+      }
+      function resizeSelected(amount) {
+        const item = selectedTankItem();
+        if (!item) return;
+        item.size = Math.max(.55, Math.min(2.4, Math.round(((item.size || 1) + amount) * 100) / 100));
+        saveState();
+        render();
+      }
+      function rotateSelected(amount) {
+        const item = selectedTankItem();
+        if (!item) return;
+        item.rotation = ((Number(item.rotation) || 0) + amount + 360) % 360;
+        saveState();
+        render();
+      }
+      function setSelectedLayer(front) {
+        const profile = currentProfile(), selected = selectedTankItem();
+        if (!selected) return;
+        const ordered = profile.aquarium.slice().sort(function (a, b) {
+          const aLayer = Number.isInteger(a.layer) ? a.layer : profile.aquarium.indexOf(a);
+          const bLayer = Number.isInteger(b.layer) ? b.layer : profile.aquarium.indexOf(b);
+          return aLayer - bLayer;
+        }).filter(function (item) { return item !== selected; });
+        if (front) ordered.push(selected); else ordered.unshift(selected);
+        ordered.forEach(function (item, index) { item.layer = index; });
+        saveState();
+        render();
+      }
+      function feedFish() {
+        const fish = Array.from(document.querySelectorAll("#tankScene .tank-item.fish"));
+        if (!fish.length) { notify("No hay peces a quienes alimentar. Añade alguno; las algas no aceptan gambitas 🐟"); return; }
+        playSound("eat");
+        const profile = currentProfile();
+        updateDirt(profile);
+        profile.dirt = Math.min(100, profile.dirt + 2);
+        saveState();
+        render();
+        const tank = document.getElementById("tankScene");
+        const tankBounds = tank.getBoundingClientRect();
+        const fishNow = Array.from(tank.querySelectorAll(".tank-item.fish"));
+        for (let index = 0; index < Math.min(10, Math.max(4, fishNow.length * 2)); index += 1) {
+          const pellet = document.createElement("span");
+          pellet.className = "food-pellet";
+          pellet.style.left = (16 + Math.random() * 68) + "%";
+          pellet.style.setProperty("--drift", (Math.random() * 44 - 22) + "px");
+          pellet.style.animationDelay = (Math.random() * .4) + "s";
+          tank.appendChild(pellet);
+          setTimeout(function () { pellet.remove(); }, 3000);
+        }
+        fishNow.slice(0, 10).forEach(function (image) {
+          image.classList.add("happy");
+          const heart = document.createElement("span");
+          heart.className = "tank-heart";
+          heart.textContent = ["✦", "!", "·"][Math.floor(Math.random() * 3)];
+          const fishBounds = image.getBoundingClientRect();
+          heart.style.left = ((fishBounds.left + fishBounds.width / 2 - tankBounds.left) / tankBounds.width * 100) + "%";
+          heart.style.top = ((fishBounds.top + fishBounds.height / 2 - tankBounds.top) / tankBounds.height * 100) + "%";
+          tank.appendChild(heart);
+          setTimeout(function () { image.classList.remove("happy"); heart.remove(); }, 1900);
+        });
+        notify("Alimentación completada. El comité de peces no ha presentado objeciones.");
+      }
+      function emitFishBubble() {
+        if (screenName !== "aquarium" || Math.random() > .72) return;
+        const tank = document.getElementById("tankScene");
+        if (!tank) return;
+        const fish = Array.from(tank.querySelectorAll(".tank-item.fish"));
+        if (!fish.length) return;
+        const image = fish[Math.floor(Math.random() * fish.length)];
+        const tankBounds = tank.getBoundingClientRect();
+        const fishBounds = image.getBoundingClientRect();
+        const x = (fishBounds.left + fishBounds.width / 2 - tankBounds.left) / tankBounds.width * 100;
+        const y = (fishBounds.top + fishBounds.height / 2 - tankBounds.top) / tankBounds.height * 100;
+        if (x < 0 || x > 100 || y < 0 || y > 100) return;
+        const bubble = document.createElement("span");
+        bubble.className = "fish-bubble";
+        bubble.setAttribute("aria-hidden", "true");
+        bubble.style.left = x + "%";
+        bubble.style.top = y + "%";
+        bubble.style.setProperty("--bubble-drift", (Math.random() * 22 - 11) + "px");
+        tank.appendChild(bubble);
+        setTimeout(function () { bubble.remove(); }, 2600);
+      }
+      function cleanTank() {
+        const profile = currentProfile();
+        profile.dirt = 0;
+        profile.dirtAt = Date.now();
+        saveState();
+        render();
+        const tank = document.getElementById("tankScene");
+        tank.classList.add("cleaning");
+        setTimeout(function () { tank.classList.remove("cleaning"); }, 1400);
+        notify("Pecera limpia. Los peces han decidido no presentar una queja formal.");
+      }
+      function giveMedicineHint() {
+        const availableIndexes = MEDICINE_NAME.split("").map(function (_, index) { return index; }).filter(function (index) {
+          return medicineHintIndexes.indexOf(index) === -1;
+        });
+        if (!availableIndexes.length) {
+          notify("Ya tienes todas las letras. La estantería ha hecho su parte; ahora te toca a ti (y al teclado).");
+          return;
+        }
+        const field = document.getElementById("medicineGuess");
+        const guess = field ? field.value : "";
+        const index = availableIndexes[Math.floor(Math.random() * availableIndexes.length)];
+        medicineHintIndexes.push(index);
+        render();
+        const updatedField = document.getElementById("medicineGuess");
+        if (updatedField) {
+          updatedField.value = guess;
+          updatedField.focus();
+          updatedField.setSelectionRange(guess.length, guess.length);
+        }
+        notify(randomMessage([
+          "Vaaaale, tío, si es facilísimo… te doy una letra, que te veo sufriendo.",
+          "¿Pista? Bueno, pero solo porque el pulpo ya está perdiendo la paciencia.",
+          "Toma una letra. El resto lo puedes resolver tú, que no estás de adorno (creemos).",
+          "Ahí va una letra al azar. No te emociones, no voy a resolverte toda la vida."
+        ]));
+      }
+      function action(name) {
+        if (name === "begin") { playSound("start"); setScreen("people"); }
+        if (name === "chooseAnimal") setScreen("animal");
+        if (name === "openTests") {
+          if (!requirePassed()) return;
+          if (screenName !== "tests" && !catalogQuizMode) testReturnScreen = screenName;
+          catalogAnimalId = "";
+          catalogQuizMode = false;
+          setScreen("tests");
+        }
+        if (name === "closeTests") setScreen(testReturnScreen);
+        if (name === "startQuiz") {
+          quizIndex = 0;
+          catalogAnimalId = "";
+          catalogQuizMode = false;
+          medicineHintIndexes = [];
+          medicineFeedback = "";
+          quizAnswerOrder = shuffledAnswerOrder(currentAnimal().quiz[quizIndex]);
+          quizFeedback = null;
+          setScreen("quiz");
+        }
+        if (name === "retry") { quizFeedback = null; render(); }
+        if (name === "nextQuestion") {
+          if (quizIndex >= 2) {
+            if (catalogQuizMode) {
+              catalogAnimalId = "";
+              catalogQuizMode = false;
+              quizIndex = 0;
+              quizAnswerOrder = [];
+              quizFeedback = null;
+              setScreen("tests");
+            } else {
+              currentProfile().passed = true;
+              saveState();
+              medicineHintIndexes = [];
+              medicineFeedback = "";
+              setScreen("medicine");
+            }
+          }
+          else {
+            quizIndex += 1;
+            quizAnswerOrder = shuffledAnswerOrder(currentAnimal().quiz[quizIndex]);
+            quizFeedback = null;
+            render();
+          }
+        }
+        if (name === "goTank" && requirePassed()) setScreen("aquarium");
+        if (name === "goCalendar" && requirePassed()) setScreen("calendar");
+        if (name === "sizeDown") resizeSelected(-.15);
+        if (name === "sizeUp") resizeSelected(.15);
+        if (name === "rotateLeft") rotateSelected(-15);
+        if (name === "rotateRight") rotateSelected(15);
+        if (name === "sendBack") setSelectedLayer(false);
+        if (name === "bringFront") setSelectedLayer(true);
+        if (name === "deselectItem") { selectedItemIndex = null; render(); }
+        if (name === "clearTool") { selectedTool = null; render(); }
+        if (name === "removeSelected") {
+          if (selectedTankItem()) {
+            currentProfile().aquarium.splice(selectedItemIndex, 1);
+            selectedItemIndex = null;
+            saveState();
+            render();
+          }
+        }
+        if (name === "feedFish") feedFish();
+        if (name === "cleanTank") cleanTank();
+        if (name === "removeAll") {
+          if (currentProfile().aquarium.length && window.confirm("¿Quitar todos los objetos de tu pecera? La decoración no se ofenderá. Creemos.")) {
+            currentProfile().aquarium = [];
+            selectedItemIndex = null;
+            saveState();
+            render();
+          }
+        }
+        if (name === "prevWeek") { calendarOffset -= 1; render(); }
+        if (name === "nextWeek") { calendarOffset += 1; render(); }
+        if (name === "shareProfile") shareProfile();
+        if (name === "medicineHint") giveMedicineHint();
+      }
+      function shareProfile() {
+        if (!currentId()) { notify("Primero dinos quién eres. Compartir un perfil anónimo queda muy de misterio."); setScreen("people"); return; }
+        const id = currentId();
+        const payload = {
+          version: 1,
+          id: id,
+          animal: state.people[id].animal,
+          passed: state.people[id].passed,
+          medicineSolved: state.people[id].medicineSolved,
+          aquarium: state.people[id].aquarium,
+          dirt: state.people[id].dirt,
+          availability: state.people[id].availability,
+          sentAt: Date.now()
+        };
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        const url = new URL(window.location.href);
+        url.search = "";
+        url.hash = "aporte=" + encoded;
+        const link = url.toString();
+        if (navigator.share) {
+          navigator.share({ title: "Mi perfil · chucha's time", text: "¡Mira mi pecera y mi disponibilidad!", url: link }).catch(function (error) {
+            if (error && error.name !== "AbortError") copyLinkFallback(link);
+          });
+        } else copyLinkFallback(link);
+      }
+      function copyLinkFallback(link) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(function () { notify("¡Enlace copiado! Pégalo en el chat antes de que alguien mande otro meme 🐚"); }).catch(function () { showLink(link); });
+        } else showLink(link);
+      }
+      function showLink(link) {
+        window.prompt("Copia este enlace y envíalo al grupo:", link);
+      }
+      function importProfile() {
+        const hash = window.location.hash;
+        if (!hash.startsWith("#aporte=")) return false;
+        try {
+          const encoded = hash.slice(8);
+          if (encoded.length > 30000) throw new Error("Enlace demasiado grande");
+          const payload = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+          if (payload.version !== 1 || !PEOPLE[payload.id]) throw new Error("Perfil no reconocido");
+          const imported = state.people[payload.id];
+          imported.animal = ANIMALS[payload.animal] ? payload.animal : "";
+          imported.passed = imported.passed || payload.passed === true;
+          imported.medicineSolved = imported.medicineSolved || payload.medicineSolved === true;
+          imported.aquarium = Array.isArray(payload.aquarium) ? payload.aquarium.filter(validPlacedItem).slice(0, 80) : [];
+          imported.dirt = Number.isFinite(payload.dirt) ? Math.max(0, Math.min(100, payload.dirt)) : 0;
+          imported.dirtAt = Date.now();
+          imported.availability = payload.availability && typeof payload.availability === "object" ? payload.availability : {};
+          state.current = payload.id;
+          saveState();
+          history.replaceState(null, "", window.location.pathname);
+          return missionComplete(imported);
+        } catch (error) {
+          console.error("No se pudo importar el enlace de perfil.", error);
+          notify("Ese enlace no funciona. Pide que te lo reenvíen; esta botella llegó con el mensaje mojado.");
+          history.replaceState(null, "", window.location.pathname);
+          return false;
+        }
+      }
+      document.getElementById("navTank").addEventListener("click", function () {
+        if (requirePassed()) setScreen("aquarium");
+      });
+      document.getElementById("navCalendar").addEventListener("click", function () {
+        if (requirePassed()) setScreen("calendar");
+      });
+      document.getElementById("navTests").addEventListener("click", function () {
+        action("openTests");
+      });
+      document.getElementById("navRestart").addEventListener("click", restartCurrentProfile);
+      document.getElementById("navMusic").addEventListener("click", function () {
+        if (backgroundMusic.paused) startBackgroundMusic();
+        else {
+          backgroundMusic.pause();
+          updateMusicButton();
+        }
+      });
+      if (importProfile()) screenName = "shared";
+      else if (currentId()) screenName = "people";
+      setInterval(function () {
+        if (screenName === "aquarium" && canEditCurrentProfile() && updateDirt(currentProfile())) {
+          saveState(false);
+          render();
+        }
+      }, 5000);
+      setInterval(emitFishBubble, 5000);
+      render();
+      startBackgroundMusic();
+      initCloudSync();
+    }());
+  </script>
+</body>
+</html>
