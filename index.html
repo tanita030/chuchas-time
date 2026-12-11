@@ -475,8 +475,10 @@
     .chat-status { margin: 0; color: #4a7087; font-size: 12px; }
     .chat-status.error { color: #873b32; }
     .chat-messages { display: flex; flex: 1 1 auto; flex-direction: column; gap: 14px; height: clamp(320px, 52vh, 560px); min-height: 320px; max-height: 560px; overflow-y: auto; padding: 14px; border: 3px solid var(--ink); background: rgba(224, 248, 243, .88); }
-    .chat-message { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: start; gap: 9px; align-self: flex-start; max-width: 90%; }
+    .chat-message { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: start; gap: 9px; align-self: flex-start; width: 100%; max-width: 90%; }
     .chat-message.mine { grid-template-columns: minmax(0, 1fr) 42px; align-self: flex-end; }
+    .chat-message.mine .chat-avatar { grid-column: 2; grid-row: 1; }
+    .chat-message.mine .chat-message-copy { grid-column: 1; grid-row: 1; }
     .chat-avatar { width: 42px; height: 42px; border: 2px solid var(--ink); background: #e7f8f2; object-fit: cover; image-rendering: pixelated; }
     .chat-message-copy { position: relative; min-width: 0; padding: 9px; border: 2px solid #56859a; background: #fffdf3; overflow-wrap: anywhere; }
     .chat-message-copy::before, .chat-message-copy::after { content: ""; position: absolute; top: 13px; width: 0; height: 0; border-style: solid; }
