@@ -64,6 +64,9 @@
     .brand { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 900; letter-spacing: .03em; }
     .brand-mark { font-size: 22px; }
     .brand-portrait { width: 32px; height: 32px; border: 2px solid var(--ink); background: #e7f8f2; object-fit: contain; image-rendering: pixelated; }
+    .profile-switch { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+    .profile-switch:focus-visible { outline: 3px solid #bd7651; outline-offset: 2px; }
+    .profile-switch:hover .brand-portrait { transform: scale(1.08); }
     .top-actions { display: flex; gap: 6px; }
     .icon-button, .nav-button {
       border: 2px solid var(--ink);
@@ -468,6 +471,28 @@
     .match-list { display: grid; gap: 8px; padding: 0; list-style: none; }
     .match-card { border: 2px solid var(--ink); background: #fffbe9; padding: 10px; font-size: 11px; }
     .match-card.best { border-width: 4px; background: #dcf6e8; }
+    .chat-screen { display: flex; flex-direction: column; gap: 12px; }
+    .chat-status { margin: 0; color: #4a7087; font-size: 12px; }
+    .chat-status.error { color: #873b32; }
+    .chat-messages { display: flex; flex: 1 1 auto; flex-direction: column; gap: 14px; height: clamp(320px, 52vh, 560px); min-height: 320px; max-height: 560px; overflow-y: auto; padding: 14px; border: 3px solid var(--ink); background: rgba(224, 248, 243, .88); }
+    .chat-message { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: start; gap: 9px; align-self: flex-start; max-width: 90%; }
+    .chat-message.mine { grid-template-columns: minmax(0, 1fr) 42px; align-self: flex-end; }
+    .chat-avatar { width: 42px; height: 42px; border: 2px solid var(--ink); background: #e7f8f2; object-fit: cover; image-rendering: pixelated; }
+    .chat-message-copy { position: relative; min-width: 0; padding: 9px; border: 2px solid #56859a; background: #fffdf3; overflow-wrap: anywhere; }
+    .chat-message-copy::before, .chat-message-copy::after { content: ""; position: absolute; top: 13px; width: 0; height: 0; border-style: solid; }
+    .chat-message-copy::before { left: -10px; border-width: 7px 9px 7px 0; border-color: transparent #56859a transparent transparent; }
+    .chat-message-copy::after { left: -7px; border-width: 5px 7px 5px 0; border-color: transparent #fffdf3 transparent transparent; }
+    .chat-message.mine .chat-message-copy { background: #e3f5dc; }
+    .chat-message.mine .chat-message-copy::before { right: -10px; left: auto; border-width: 7px 0 7px 9px; border-color: transparent transparent transparent #56859a; }
+    .chat-message.mine .chat-message-copy::after { right: -7px; left: auto; border-width: 5px 0 5px 7px; border-color: transparent transparent transparent #e3f5dc; }
+    .chat-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 11px; }
+    .chat-meta time { color: #4a7087; font-size: 9px; }
+    .chat-message p { margin: 5px 0 0; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .chat-form { display: grid; gap: 8px; }
+    .chat-form label { font-size: 12px; font-weight: 900; }
+    .chat-form textarea { width: 100%; min-height: 82px; resize: vertical; padding: 10px; border: 2px solid var(--ink); background: #fffdf3; color: var(--ink); font: inherit; font-size: 14px; }
+    .chat-send-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .chat-send-row .tiny { margin: 0; }
     .toast { position: fixed; z-index: 10; bottom: 15px; left: 50%; width: max-content; max-width: calc(100% - 30px); transform: translateX(-50%); padding: 10px 13px; background: #173c59; color: white; border: 2px solid white; box-shadow: 3px 3px 0 rgba(23,60,89,.3); font-size: 11px; }
     .footer { margin-top: 12px; text-align: center; color: #23536d; font-size: 9px; }
     .hidden { display: none !important; }
@@ -606,6 +631,12 @@
       .calendar-screen .match-card { padding: 12px; font-size: 13px; }
       .calendar-screen .match-card .tiny { font-size: 12px; }
       .calendar-screen .button-row { gap: 10px; }
+      .chat-screen { min-height: max(480px, calc(100svh - 220px)); }
+      .chat-messages { height: clamp(320px, 48svh, 520px); min-height: 320px; max-height: 520px; padding: 10px; }
+      .chat-message { max-width: 100%; }
+      .chat-message p { font-size: 15px; }
+      .chat-form label { font-size: 14px; }
+      .chat-form textarea { min-height: 96px; font-size: 16px; }
       .shared-screen { min-height: max(480px, calc(100svh - 220px)); display: flex; flex-direction: column; justify-content: center; }
       .shared-screen .button-row { margin-top: 16px; }
       .welcome-screen {
@@ -641,10 +672,11 @@
   <span class="bubble" aria-hidden="true"></span><span class="bubble" aria-hidden="true"></span>
   <main class="app-shell">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark" id="brandMark" aria-hidden="true">🐚</span><img class="brand-portrait hidden" id="navProfilePortrait" alt=""><span>LOS CHUCHAS</span></div>
+      <div class="brand"><span class="brand-mark" id="brandMark" aria-hidden="true">🐚</span><button class="profile-switch hidden" id="navProfileButton" type="button" aria-label="Cambiar perfil" title="Cambiar perfil"><img class="brand-portrait" id="navProfilePortrait" alt=""></button><span>LOS CHUCHAS</span></div>
       <div class="top-actions">
         <button class="icon-button" id="navTank" type="button" aria-label="Ir a las peceras" title="Peceras">🐠</button>
         <button class="icon-button" id="navCalendar" type="button" aria-label="Ir al calendario" title="Agenda">📅</button>
+        <button class="icon-button" id="navChat" type="button" aria-label="Abrir el chat" title="Chat de los Chuchas">💬</button>
         <button class="icon-button" id="navTests" type="button" aria-label="Abrir catálogo de tests" title="Catálogo de tests">?</button>
         <button class="icon-button" id="navMusic" type="button" aria-label="Activar música de fondo" title="Activar música de fondo">🔇</button>
         <button class="icon-button" id="navRestart" type="button" aria-label="Volver a empezar" title="Elige un perfil para reiniciar" disabled>↻</button>
@@ -1072,6 +1104,12 @@
       let unsubscribeProfiles = null;
       let cloudInitialSnapshot = false;
       const cloudWriteTimers = new Map();
+      let unsubscribeChat = null;
+      let chatMessages = [];
+      let chatLoading = false;
+      let chatError = "";
+      let chatDraft = "";
+      let chatSending = false;
       let screenName = "welcome";
       let quizIndex = 0;
       let quizAnswerOrder = [];
@@ -1344,6 +1382,7 @@
               cloudReady = true;
               cloudStatus = "connected";
               render();
+              if (screenName === "chat") subscribeChat();
               if (existingProfileIds.length < Object.keys(PEOPLE).length) notify("¡Los chuchas ya estamos conectados! La nube sí ha venido a la quedada. 🐚");
             }).catch(function (error) {
               reportCloudError(error, "No se pudo iniciar el perfil en Firestore. Revisa las reglas configuradas.");
@@ -1355,6 +1394,36 @@
         }, function (error) {
           cloudReady = false;
           reportCloudError(error, "No se pudieron leer los datos compartidos. Revisa la conexión y las reglas de Firestore.");
+        });
+      }
+      function subscribeChat() {
+        if (!cloudReady || !firebaseApi || !firestoreDb) {
+          chatLoading = Boolean(isCloudConfigured());
+          return;
+        }
+        if (unsubscribeChat) unsubscribeChat();
+        chatLoading = true;
+        chatError = "";
+        const messagesQuery = firebaseApi.query(
+          firebaseApi.collection(firestoreDb, "chatMessages"),
+          firebaseApi.orderBy("createdAt", "desc"),
+          firebaseApi.limit(100)
+        );
+        unsubscribeChat = firebaseApi.onSnapshot(messagesQuery, function (snapshot) {
+          chatMessages = [];
+          snapshot.forEach(function (messageSnapshot) {
+            chatMessages.push({ id: messageSnapshot.id, ...messageSnapshot.data() });
+          });
+          chatMessages.reverse();
+          chatLoading = false;
+          chatError = "";
+          if (screenName === "chat") render();
+        }, function (error) {
+          unsubscribeChat = null;
+          chatLoading = false;
+          chatError = "No se pudo cargar el chat. Comprueba tu conexión y que estén publicadas las reglas de la colección chatMessages.";
+          console.error(chatError, error);
+          if (screenName === "chat") render();
         });
       }
       async function initCloudSync() {
@@ -1378,10 +1447,14 @@
             collection: firestoreSdk.collection,
             documentId: firestoreSdk.documentId,
             doc: firestoreSdk.doc,
+            addDoc: firestoreSdk.addDoc,
             getFirestore: firestoreSdk.getFirestore,
+            limit: firestoreSdk.limit,
             onSnapshot: firestoreSdk.onSnapshot,
+            orderBy: firestoreSdk.orderBy,
             query: firestoreSdk.query,
             runTransaction: firestoreSdk.runTransaction,
+            serverTimestamp: firestoreSdk.serverTimestamp,
             setDoc: firestoreSdk.setDoc,
             where: firestoreSdk.where
           };
@@ -1390,10 +1463,14 @@
           firestoreDb = firebaseApi.getFirestore(app);
           firebaseApi.onAuthStateChanged(firebaseAuth, function (user) {
             if (unsubscribeProfiles) { unsubscribeProfiles(); unsubscribeProfiles = null; }
+            if (unsubscribeChat) { unsubscribeChat(); unsubscribeChat = null; }
             cloudWriteTimers.forEach(function (timer) { clearTimeout(timer); });
             cloudWriteTimers.clear();
             cloudReady = false;
             cloudInitialSnapshot = false;
+            chatMessages = [];
+            chatLoading = false;
+            chatError = "";
             if (!user) {
               firebaseUser = null;
               cloudStatus = "syncing";
@@ -1424,7 +1501,21 @@
         setScreen(!currentId() ? "people" : currentProfile().passed ? "medicine" : currentAnimal() ? "reveal" : "animalIntro");
         return false;
       }
-      function setScreen(name) { screenName = name; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      function setScreen(name) {
+        if (screenName === "chat" && name !== "chat" && unsubscribeChat) {
+          unsubscribeChat();
+          unsubscribeChat = null;
+          chatLoading = false;
+        }
+        screenName = name;
+        if (name === "chat") {
+          chatError = "";
+          chatLoading = true;
+        }
+        render();
+        if (name === "chat") subscribeChat();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
       function notify(message) {
         const toast = document.getElementById("toast");
         toast.textContent = message;
@@ -1550,17 +1641,18 @@
         document.getElementById("progress").style.width = progressWidth() + "%";
         const selectedPerson = currentId() ? PEOPLE[currentId()] : null;
         const brandMark = document.getElementById("brandMark");
+        const profileButton = document.getElementById("navProfileButton");
         const profilePortrait = document.getElementById("navProfilePortrait");
         brandMark.classList.toggle("hidden", Boolean(selectedPerson));
-        profilePortrait.classList.toggle("hidden", !selectedPerson);
+        profileButton.classList.toggle("hidden", !selectedPerson);
         if (selectedPerson) {
           profilePortrait.src = selectedPerson.portrait;
-          profilePortrait.alt = `Perfil de ${selectedPerson.name}`;
-          profilePortrait.title = selectedPerson.name;
+          profileButton.title = `Cambiar perfil (${selectedPerson.name})`;
+          profileButton.setAttribute("aria-label", `Cambiar perfil. Perfil actual: ${selectedPerson.name}`);
         } else {
           profilePortrait.removeAttribute("src");
-          profilePortrait.alt = "";
-          profilePortrait.removeAttribute("title");
+          profileButton.title = "Cambiar perfil";
+          profileButton.setAttribute("aria-label", "Cambiar perfil");
         }
         const restartButton = document.getElementById("navRestart");
         restartButton.disabled = !currentId() || restartInProgress;
@@ -1572,10 +1664,11 @@
           button.disabled = !unlocked;
           button.title = unlocked ? (id === "navTank" ? "Peceras" : id === "navCalendar" ? "Calendario de coincidencias" : "Catálogo de tests") : "Completa el test y el criptograma para desbloquear la pecera";
         });
+        document.getElementById("navChat").title = currentId() ? "Chat de los Chuchas" : "Elige un perfil para escribir en el chat";
         const page = {
           welcome: renderWelcome, people: renderPeople, animalIntro: renderAnimalIntro, animal: renderAnimals, tests: renderTestCatalog, reveal: renderReveal,
           quiz: renderQuiz, medicine: renderMedicine, graduation: renderGraduation,
-          aquarium: renderAquarium, calendar: renderCalendar, shared: renderShared
+          aquarium: renderAquarium, calendar: renderCalendar, chat: renderChat, shared: renderShared
         }[screenName] || renderWelcome;
         root.innerHTML = page();
         bind();
@@ -1834,6 +1927,44 @@
           <div class="section-nav"><button class="nav-button" data-action="goTank">🐠 Visitar las peceras (sin cita previa)</button></div>
         </div>`;
       }
+      function chatTimeLabel(timestamp) {
+        if (!timestamp || typeof timestamp.toDate !== "function") return "ahora";
+        return new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(timestamp.toDate());
+      }
+      function renderChat() {
+        const canSendMessage = cloudReady && Boolean(currentId()) && !chatSending && !chatError;
+        const status = chatError
+          ? `<p class="chat-status error">${esc(chatError)} <button class="secondary" type="button" data-action="retryChat">Reintentar</button></p>`
+          : !isCloudConfigured()
+            ? `<p class="chat-status error">Firebase no está configurado; no se puede conectar al chat compartido.</p>`
+            : !cloudReady || chatLoading
+              ? `<p class="chat-status">Conectando con el chat compartido…</p>`
+              : "";
+        const messages = chatMessages.map(function (message) {
+          const sender = PEOPLE[message.profileId] || { name: "Chucha desconocida", portrait: PEOPLE.iahn.portrait };
+          const ownMessage = message.profileId === currentId();
+          return `<article class="chat-message ${ownMessage ? "mine" : ""}">
+            <img class="chat-avatar" src="${sender.portrait}" alt="" aria-hidden="true" loading="lazy">
+            <div class="chat-message-copy"><div class="chat-meta"><b>${esc(sender.name)}</b><time>${esc(chatTimeLabel(message.createdAt))}</time></div>
+              <p>${esc(typeof message.text === "string" ? message.text : "")}</p></div>
+          </article>`;
+        }).join("");
+        const empty = !chatMessages.length && !chatLoading && !chatError && cloudReady
+          ? `<p class="chat-status">Aún no hay mensajes. Rompe el hielo, chucha.</p>`
+          : "";
+        return `<div class="chat-screen mobile-screen">
+          <div><p class="eyebrow">Chat compartido</p><h2>💬 Chat de los Chuchas</h2></div>
+          ${status}
+          <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-label="Mensajes del chat">${messages || empty}</div>
+          <form class="chat-form" id="chatForm">
+            <label for="chatMessage">Tu mensaje (${esc(currentId() ? PEOPLE[currentId()].name : "elige un perfil")})</label>
+            <textarea id="chatMessage" name="message" maxlength="500" required ${canSendMessage ? "" : "disabled"} placeholder="${currentId() ? "Escribe aquí…" : "Elige un perfil para escribir"}">${esc(chatDraft)}</textarea>
+            <div class="chat-send-row"><span class="tiny">${chatDraft.length}/500 caracteres</span>
+              <button class="primary" type="submit" ${canSendMessage ? "" : "disabled"}>${chatSending ? "ENVIANDO…" : "ENVIAR →"}</button></div>
+          </form>
+          <div class="button-row"><button class="secondary" type="button" data-action="backToMission">← Volver a la misión</button></div>
+        </div>`;
+      }
       function renderShared() {
         return `<div class="shared-screen mobile-screen center"><div class="seal">MENSAJE EN BOTELLA · CORREO SUBMARINO</div><h2>🔗 Pecera compartida</h2>
           <p class="lede">Te han enviado una pecera. Se aceptan elogios, sugerencias y depósitos de diamantes.</p>
@@ -1844,6 +1975,41 @@
         root.querySelectorAll("[data-action]").forEach(function (button) {
           button.addEventListener("click", function () { action(button.dataset.action); });
         });
+        const chatForm = root.querySelector("#chatForm");
+        if (chatForm) {
+          const chatInput = chatForm.elements.message;
+          chatInput.addEventListener("input", function () {
+            chatDraft = chatInput.value.slice(0, 500);
+            const count = root.querySelector(".chat-send-row .tiny");
+            if (count) count.textContent = chatDraft.length + "/500 caracteres";
+          });
+          chatForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            const text = chatInput.value.trim();
+            if (!text || text.length > 500 || !currentId() || !cloudReady || !firebaseApi || chatSending) return;
+            chatSending = true;
+            chatDraft = text;
+            chatError = "";
+            render();
+            try {
+              await firebaseApi.addDoc(firebaseApi.collection(firestoreDb, "chatMessages"), {
+                profileId: currentId(),
+                text: text,
+                createdAt: firebaseApi.serverTimestamp()
+              });
+              chatDraft = "";
+            } catch (error) {
+              chatError = "No se pudo enviar el mensaje. Comprueba las reglas de Firestore e inténtalo otra vez.";
+              console.error(chatError, error);
+              notify(chatError);
+            } finally {
+              chatSending = false;
+              if (screenName === "chat") render();
+            }
+          });
+        }
+        const messagesList = root.querySelector("#chatMessages");
+        if (messagesList) messagesList.scrollTop = messagesList.scrollHeight;
         root.querySelectorAll("[data-person]").forEach(function (button) {
           button.addEventListener("click", function () {
             const id = button.dataset.person;
@@ -2182,6 +2348,8 @@
         }
         if (name === "goTank" && requirePassed()) setScreen("aquarium");
         if (name === "goCalendar" && requirePassed()) setScreen("calendar");
+        if (name === "retryChat") { chatError = ""; subscribeChat(); render(); }
+        if (name === "backToMission") setScreen(!currentId() ? "people" : missionComplete(currentProfile()) ? "aquarium" : currentProfile().passed ? "medicine" : currentProfile().animal ? "reveal" : "animalIntro");
         if (name === "sizeDown") resizeSelected(-.15);
         if (name === "sizeUp") resizeSelected(.15);
         if (name === "rotateLeft") rotateSelected(-15);
@@ -2278,6 +2446,17 @@
       });
       document.getElementById("navCalendar").addEventListener("click", function () {
         if (requirePassed()) setScreen("calendar");
+      });
+      document.getElementById("navChat").addEventListener("click", function () {
+        if (!currentId()) {
+          notify("Elige primero tu perfil para que sepamos quién escribe.");
+          setScreen("people");
+          return;
+        }
+        setScreen("chat");
+      });
+      document.getElementById("navProfileButton").addEventListener("click", function () {
+        setScreen("people");
       });
       document.getElementById("navTests").addEventListener("click", function () {
         action("openTests");
