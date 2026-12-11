@@ -4,7 +4,7 @@ Web app marina para Iahn, Dani, Raúl, Pablo, Patricia y Aitana, hecha con HTML,
 
 ## Publicarla en GitHub Pages
 
-1. Crea un repositorio en GitHub y sube `index.html`, `README.md`, `firebase-config.js`, `firestore.rules` y la carpeta completa `assets/` a la raíz.
+1. Sube `index.html`, `README.md`, `firebase-config.js`, `firestore.rules` y la carpeta completa `assets/` a la raíz del repositorio.
 2. En **Settings → Pages**, elige **Deploy from a branch**, selecciona `main` y la carpeta `/ (root)`.
 3. Comparte con el grupo el enlace HTTPS que GitHub Pages muestra ahí.
 
