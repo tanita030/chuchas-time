@@ -65,19 +65,6 @@
     .brand-mark { font-size: 22px; }
     .brand-portrait { width: 32px; height: 32px; border: 2px solid var(--ink); background: #e7f8f2; object-fit: contain; image-rendering: pixelated; }
     .top-actions { display: flex; gap: 6px; }
-    .account-status {
-      margin: -5px 0 10px;
-      padding: 6px 9px;
-      border: 1px solid rgba(23, 60, 89, .24);
-      background: rgba(247, 255, 248, .8);
-      color: #31596d;
-      font-size: 10px;
-      line-height: 1.4;
-      overflow-wrap: anywhere;
-    }
-    .account-status[data-state="connected"] { border-color: #5d9c74; background: #e5f6e9; color: #245b37; }
-    .account-status[data-state="error"] { border-color: #c4685d; background: #fff0e9; color: #873b32; }
-    .account-status[data-state="loading"], .account-status[data-state="syncing"] { background: #edf7fb; }
     .icon-button, .nav-button {
       border: 2px solid var(--ink);
       background: #fff9e8;
@@ -663,7 +650,6 @@
         <button class="icon-button" id="navRestart" type="button" aria-label="Volver a empezar" title="Elige un perfil para reiniciar" disabled>↻</button>
       </div>
     </header>
-    <div class="account-status" id="accountStatus" data-state="signed-out" role="status" aria-live="polite">Sesión no iniciada</div>
     <div class="progress-wrap" aria-label="Progreso de la misión"><div class="progress" id="progress"></div></div>
     <section class="panel"><div class="content" id="screen" aria-live="polite"></div></section>
     <p class="footer">Sistema de coordinación y crisis acuáticas. Sin garantía ni soporte técnico.</p>
@@ -1297,39 +1283,10 @@
         }
         return profile;
       }
-      function updateCloudStatus() {
-        const accountStatus = document.getElementById("accountStatus");
-        if (accountStatus) {
-          let accountText = "La sincronización con Firebase se activa automáticamente";
-          let accountState = "signed-out";
-          if (!isCloudConfigured()) {
-            accountText = "Firebase sin configurar. Completa firebase-config.js para habilitar la sesión.";
-            accountState = "error";
-          } else if (cloudStatus === "loading") {
-            accountText = "Conectando con Firebase…";
-            accountState = "loading";
-          } else if (cloudStatus === "syncing") {
-            accountText = "Conectando con los perfiles compartidos sin pedir una cuenta de correo…";
-            accountState = "syncing";
-          } else if (firebaseUser && cloudStatus === "connected") {
-            accountText = "Sincronización activa · no hace falta iniciar sesión";
-            accountState = "connected";
-          } else if (firebaseUser && cloudStatus === "error") {
-            accountText = "Conexión iniciada, pero no se pudo sincronizar";
-            accountState = "error";
-          } else if (cloudStatus === "error") {
-            accountText = "No se pudo conectar. Comprueba Firebase y que la autenticación anónima esté activada.";
-            accountState = "error";
-          }
-          accountStatus.textContent = accountText;
-          accountStatus.dataset.state = accountState;
-        }
-      }
       function reportCloudError(error, message) {
         cloudStatus = "error";
         console.error(message, error);
         notify(message + (error && error.code ? " [" + error.code + "]" : ""));
-        updateCloudStatus();
       }
       function queueRemoteProfileWrite(id) {
         if (!cloudReady || !firebaseUser || !PEOPLE[id] || !firebaseApi) return;
@@ -1381,13 +1338,11 @@
           cloudApplyingRemote = false;
           if (isInitial) {
             cloudStatus = "syncing";
-            updateCloudStatus();
             render();
             seedProfilesIfMissing(existingProfileIds).then(function () {
               if (!firebaseUser) return;
               cloudReady = true;
               cloudStatus = "connected";
-              updateCloudStatus();
               render();
               if (existingProfileIds.length < Object.keys(PEOPLE).length) notify("¡Los chuchas ya estamos conectados! La nube sí ha venido a la quedada. 🐚");
             }).catch(function (error) {
@@ -1396,7 +1351,6 @@
             return;
           }
           cloudStatus = cloudReady ? "connected" : "syncing";
-          updateCloudStatus();
           render();
         }, function (error) {
           cloudReady = false;
@@ -1406,11 +1360,9 @@
       async function initCloudSync() {
         if (!isCloudConfigured()) {
           cloudStatus = "unconfigured";
-          updateCloudStatus();
           return;
         }
         cloudStatus = "loading";
-        updateCloudStatus();
         try {
           const base = "https://www.gstatic.com/firebasejs/" + FIREBASE_SDK_VERSION + "/";
           const modules = await Promise.all([
@@ -1445,7 +1397,6 @@
             if (!user) {
               firebaseUser = null;
               cloudStatus = "syncing";
-              updateCloudStatus();
               firebaseApi.signInAnonymously(firebaseAuth).catch(function (error) {
                 reportCloudError(error, "No se pudo conectar sin cuenta de correo. Activa la autenticación anónima en Firebase.");
               });
@@ -1454,7 +1405,6 @@
             firebaseUser = user;
             persistLocalState();
             cloudStatus = "syncing";
-            updateCloudStatus();
             render();
             subscribeProfiles();
           });
@@ -1598,7 +1548,6 @@
       function render() {
         settleVisibleFish();
         document.getElementById("progress").style.width = progressWidth() + "%";
-        updateCloudStatus();
         const selectedPerson = currentId() ? PEOPLE[currentId()] : null;
         const brandMark = document.getElementById("brandMark");
         const profilePortrait = document.getElementById("navProfilePortrait");
